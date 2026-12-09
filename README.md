@@ -3,42 +3,59 @@
 
 **Project 01 | Business Operations & Digital Solutions**
 
-This repository brings together my digital business presence and the practical WhatsApp Business setup behind it. The website is the newer creation and is presented first; the original WhatsApp Business configuration and implementation evidence are retained below.
+This repository brings together my Digital Solutions website, Skye Live Chat and the original WhatsApp Business setup. The website and live chat are presented first, followed by the original WhatsApp Business implementation and supporting screenshots.
 
-## Live Website
+---
 
-**[Visit the Digital Solutions Website](https://cindy3885.github.io/WhatsApp-business-setup/)**
+# Digital Solutions Website
 
-A simple business website introducing my digital support services and giving visitors a direct way to make contact.
+**[Visit the Live Digital Solutions Website](https://cindy3885.github.io/WhatsApp-business-setup/)**
+
+A digital business presence introducing my services, practical business solutions and ways for potential clients to get in touch.
 
 The website presents services including:
 
 - Website setup and digital presence support
 - Custom business tools
 - Workflow and process automation
-- Digital assistants and practical business solutions
+- Digital assistants
+- Practical business solutions
 
-### Skye – Live Chat
+## Skye – Live Chat Assistant
 
-The website includes **Skye**, a small scripted live-chat guide to help visitors find information and understand the services offered.
+**[Open the Website and Chat with Skye](https://cindy3885.github.io/WhatsApp-business-setup/)**
 
-Skye provides a simple first point of contact and directs visitors towards relevant information. The chat is currently scripted and does not use an AI service or connect to a live support team.
+Skye is the website's interactive live-chat guide, designed to give visitors a friendly first point of contact and help them find information about the business and its services.
 
-### Website Files & Technologies
+Visitors can open the website and use the chat interface to explore available information and get directed towards relevant services.
+
+Skye currently uses predefined responses and scripted interactions. It is not connected to an AI service or a live human support agent.
+
+## Website Features
+
+- Digital business and service presentation
+- Interactive Skye live-chat interface
+- Visitor guidance and service information
+- Direct contact options
+- Responsive website layout
+
+## Website Files & Technologies
 
 | File | Purpose |
 |---|---|
 | `index.html` | Website structure and content |
-| `styles.css` | Layout, styling and responsive presentation |
-| `app.js` | Website interactions and scripted chat behaviour |
+| `styles.css` | Website styling, layout and animations |
+| `app.js` | Website interactions and Skye's scripted chat behaviour |
 
-Built with HTML, CSS and JavaScript and published using GitHub Pages.
+**Technologies:** HTML, CSS and JavaScript.
+
+**Hosting:** GitHub Pages.
 
 ---
 
 # Original WhatsApp Business Setup
 
-**Project Overview**
+## Project Overview
 
 This project demonstrates the setup and configuration of a WhatsApp Business profile to create a more professional, organised and accessible customer communication channel.
 
@@ -75,7 +92,7 @@ The aim was to use the available WhatsApp Business features to:
 - Automated Greeting and Away Messages
 - WhatsApp Short Links
 
-# Implementation
+# WhatsApp Business Implementation
 
 **1. Business Profile Setup**
 
@@ -136,21 +153,25 @@ The completed setup provides a more structured approach to:
 - Workflow organisation
 - Practical problem-solving
 - Research and implementation of digital tools
-- Basic website development using HTML, CSS and JavaScript
+- Website development using HTML, CSS and JavaScript
+- Interactive website functionality
+- Basic user experience design
 
 ## Project Status
 
-**Website:** Published on GitHub Pages.
+**Digital Solutions Website:** Published on GitHub Pages.
 
-**WhatsApp Business setup:** Completed – Initial Implementation.
+**Skye Live Chat:** Implemented as a scripted interactive website feature.
+
+**WhatsApp Business Setup:** Completed – Initial Implementation.
 
 This repository forms part of an ongoing portfolio demonstrating practical business solutions, digital tools, operational support and ways to improve everyday business processes.
 
 ---
 
-This is an independent portfolio project based on my own business setup. It demonstrates practical implementation of existing platform features and a simple website, rather than claiming the development of a custom AI platform.
+This is an independent portfolio project based on my own business setup. It demonstrates practical implementation of existing platform features and a custom-built website interface. Skye is a scripted chat feature, not an AI-powered assistant.
 
-## Original WhatsApp Business Project Screenshots
+# Original WhatsApp Business Project Screenshots
 
 The following screenshots document the configuration and implementation of the original WhatsApp Business profile and its customer communication features.
 
