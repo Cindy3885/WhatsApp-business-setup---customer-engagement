@@ -80,7 +80,7 @@ function add(text, who) {
   messages.scrollTop = messages.scrollHeight;
 }
 
-// Make Skye's tennis ball bounce
+// Make Skye's tennis ball bounce gently in one spot
 function playFetch() {
   if (!fetchBall) return;
 
@@ -104,13 +104,13 @@ function send(text) {
   // Clear the input
   input.value = '';
 
-  // Skye fetches the answer
+  // Skye bounces her ball while preparing the answer
   playFetch();
 
   // Find the best matching FAQ answer
   const found = answers.find(item => item[0].test(text));
 
-  // Display the answer after the fetch animation
+  // Display the answer after the ball animation
   setTimeout(() => {
     add(
       found
@@ -118,7 +118,7 @@ function send(text) {
         : 'Thanks for your question. I may not have that detail, but Cindy can help directly on WhatsApp: https://wa.me/message/EH5EIYA6LOKPK1',
       'bot'
     );
-  }, 950);
+  }, 1350);
 }
 
 // Handle typed questions
