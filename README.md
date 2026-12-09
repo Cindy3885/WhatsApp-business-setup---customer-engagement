@@ -1,51 +1,41 @@
 
-# Digital Solutions & WhatsApp Business Setup
+# WhatsApp Business Setup & Customer Engagement
 
 **Project 01 | Business Operations & Digital Solutions**
 
-This repository brings together my Digital Solutions website, Skye Live Chat and the original WhatsApp Business setup. The website and live chat are presented first, followed by the original WhatsApp Business implementation and supporting screenshots.
+A practical WhatsApp Business setup with a supporting website link shared in the welcome message. The website provides service information, customer enquiry support and Skye, an interactive live chat assistant that answers common questions.
 
 ---
 
-# Digital Solutions Website
+## Supporting Website
 
-**[Visit the Live Digital Solutions Website](https://cindy3885.github.io/WhatsApp-business-setup/)**
+**[Visit the Website](https://cindy3885.github.io/WhatsApp-business-setup---customer-engagement/)**
 
-A digital business presence introducing my services, practical business solutions and ways for potential clients to get in touch.
+The website is shared with customers through the WhatsApp Business welcome message, giving them another way to explore the business and its services.
 
-The website presents services including:
+### Website Features
 
-- Website setup and digital presence support
-- Custom business tools
-- Workflow and process automation
-- Digital assistants
-- Practical business solutions
+- Business and service information.
+- Customer enquiry support and direct contact options.
+- Skye – an interactive mascot-based live chat assistant.
+- Automated answers to common questions.
+- A simple, responsive website experience.
 
-## Skye – Live Chat Assistant
+### Skye – Live Chat Assistant
 
-**[Open the Website and Chat with Skye](https://cindy3885.github.io/WhatsApp-business-setup/)**
+**[Visit the Website and Chat with Skye](https://cindy3885.github.io/WhatsApp-business-setup---customer-engagement/)**
 
-Skye is the website's interactive live-chat guide, designed to give visitors a friendly first point of contact and help them find information about the business and its services.
+Skye is the website's interactive live chat assistant. Visitors can ask questions and receive predefined answers about the business, its services and how to get in touch.
 
-Visitors can open the website and use the chat interface to explore available information and get directed towards relevant services.
+Skye is a scripted assistant, not an AI-powered chatbot or a WhatsApp-integrated bot.
 
-Skye currently uses predefined responses and scripted interactions. It is not connected to an AI service or a live human support agent.
-
-## Website Features
-
-- Digital business and service presentation
-- Interactive Skye live-chat interface
-- Visitor guidance and service information
-- Direct contact options
-- Responsive website layout
-
-## Website Files & Technologies
+### Website Files & Technologies
 
 | File | Purpose |
 |---|---|
 | `index.html` | Website structure and content |
 | `styles.css` | Website styling, layout and animations |
-| `app.js` | Website interactions and Skye's scripted chat behaviour |
+| `app.js` | Website interactions and Skye's chat functionality |
 
 **Technologies:** HTML, CSS and JavaScript.
 
@@ -53,37 +43,38 @@ Skye currently uses predefined responses and scripted interactions. It is not co
 
 ---
 
-# Original WhatsApp Business Setup
+## WhatsApp Business Setup
 
-## Project Overview
+### Project Overview
 
-This project demonstrates the setup and configuration of a WhatsApp Business profile to create a more professional, organised and accessible customer communication channel.
+This project demonstrates the setup and configuration of a WhatsApp Business profile to create a professional, organised and accessible customer communication channel.
 
-The objective was to establish a practical business communication system that makes it easier for potential clients to discover services, make enquiries, receive information and maintain contact.
+The setup includes a business profile, service catalogue, automated greeting and away messages, quick replies, customer chat lists and a direct contact link.
+
+The welcome message also directs customers to the supporting website, where they can explore services and interact with Skye, the website's live chat assistant.
 
 This was a self-initiated project using my own business profile as a practical implementation and learning exercise.
 
-## Live WhatsApp Business Profile
+### Live WhatsApp Business Profile
 
 Explore the WhatsApp Business profile and service catalogue or start a conversation directly:
 
 **[View WhatsApp Business Profile](https://wa.me/message/EH5EIYA6LOKPK1)**
 
-## Business Objective
+### Business Objectives
 
-Businesses often rely on WhatsApp to communicate with customers, but without a structured setup, enquiries, follow-ups and customer communication can become difficult to manage.
-
-The aim was to use the available WhatsApp Business features to:
+The aim was to create a more structured customer communication process that helps businesses:
 
 - Establish a professional business presence.
 - Present services clearly to potential customers.
 - Make it easier for customers to initiate enquiries.
-- Improve consistency in customer communication.
+- Provide consistent first-contact communication.
+- Direct customers to additional business information.
 - Organise conversations and business contacts.
 - Reduce repetitive manual responses.
-- Create a more structured customer enquiry process.
+- Support customer enquiries and follow-ups.
 
-## Tools & Platform
+### Tools & Platform
 
 - WhatsApp Business
 - WhatsApp Business Catalogue
@@ -91,8 +82,12 @@ The aim was to use the available WhatsApp Business features to:
 - Quick Replies
 - Automated Greeting and Away Messages
 - WhatsApp Short Links
+- Supporting Business Website
+- HTML, CSS and JavaScript
 
-# WhatsApp Business Implementation
+---
+
+## WhatsApp Business Implementation
 
 **1. Business Profile Setup**
 
@@ -105,6 +100,8 @@ Created a service catalogue to present business administration, virtual assistan
 **3. Customer Communication**
 
 Configured greeting and away messages to provide consistent communication when customers first make contact or when the business is unavailable.
+
+The welcome message includes a link to the supporting website, allowing customers to explore services and use the Skye live chat assistant.
 
 **4. Quick Replies**
 
@@ -130,7 +127,9 @@ Created custom chat lists to organise business conversations and contacts into u
 
 **6. Direct Enquiry Access**
 
-Set up a WhatsApp short link to make it easier for potential customers to start a conversation directly from the business website and other digital platforms.
+Set up a WhatsApp short link to make it easier for potential clients to start a conversation directly from the business website and other digital platforms.
+
+---
 
 ## Business Benefits
 
@@ -139,12 +138,14 @@ The completed setup provides a more structured approach to:
 - Presenting business services professionally.
 - Making contact and enquiries easier.
 - Improving consistency in customer responses.
+- Providing customers with access to additional service information.
 - Organising conversations and contacts.
 - Managing potential customer enquiries and follow-ups.
 - Supporting day-to-day business communication.
 
 ## Skills Demonstrated
 
+- WhatsApp Business configuration
 - Business administration and organisation
 - Customer communication management
 - Digital business setup
@@ -159,21 +160,23 @@ The completed setup provides a more structured approach to:
 
 ## Project Status
 
-**Digital Solutions Website:** Published on GitHub Pages.
+**WhatsApp Business Setup:** Completed – Initial Implementation.
+
+**Supporting Website:** Published on GitHub Pages.
 
 **Skye Live Chat:** Implemented as a scripted interactive website feature.
 
-**WhatsApp Business Setup:** Completed – Initial Implementation.
-
-This repository forms part of an ongoing portfolio demonstrating practical business solutions, digital tools, operational support and ways to improve everyday business processes.
+This project forms part of an ongoing portfolio demonstrating practical business solutions, digital tools, customer communication and ways to improve everyday business processes.
 
 ---
 
-This is an independent portfolio project based on my own business setup. It demonstrates practical implementation of existing platform features and a custom-built website interface. Skye is a scripted chat feature, not an AI-powered assistant.
+This is an independent portfolio project based on my own business setup. It demonstrates practical implementation of existing platform features and a custom-built supporting website. Skye is a scripted chat feature, not an AI-powered assistant.
 
-# Original WhatsApp Business Project Screenshots
+---
 
-The following screenshots document the configuration and implementation of the original WhatsApp Business profile and its customer communication features.
+# WhatsApp Business Project Screenshots
+
+The following screenshots document the configuration and implementation of the WhatsApp Business profile and its customer communication features.
 
 **1. Business Profile**
 
@@ -219,7 +222,7 @@ A direct WhatsApp link was configured to make it easier for potential customers 
 
 **6. Greeting Message**
 
-A customised greeting message was configured to welcome new enquiries and introduce the business services.
+A customised greeting message was configured to welcome new enquiries, introduce the business and direct customers to the supporting website.
 
 ![Greeting Message](07_greeting_message.jpg)
 
