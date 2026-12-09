@@ -99,25 +99,45 @@ footer{background:#fff;padding:28px 7%;display:flex;align-items:center;justify-c
 .bot{background:#eeebfa;color:#29263d}
 .user{margin-left:auto;background:var(--navy);color:white}
 
+/* Skye's tennis ball: gentle bouncing in one fixed spot */
 .fetch-ball{
 position:absolute;
-left:16px;
-bottom:12px;
-font-size:23px;
+left:22px;
+bottom:18px;
+width:19px;
+height:19px;
+border-radius:50%;
+background:#b8d84b;
+border:1px solid #8ba92e;
+box-shadow:0 2px 4px #17182725;
 opacity:0;
 pointer-events:none;
 z-index:2;
 }
+.fetch-ball::before,
+.fetch-ball::after{
+content:"";
+position:absolute;
+top:-2px;
+width:7px;
+height:19px;
+border:1.5px solid rgba(255,255,255,.95);
+border-top-color:transparent;
+border-bottom-color:transparent;
+border-radius:50%;
+}
+.fetch-ball::before{left:2px;transform:rotate(18deg)}
+.fetch-ball::after{right:2px;transform:rotate(18deg)}
 .fetch-ball.fetching{
-animation:fetch-bounce .9s ease-out forwards;
+animation:fetch-bounce 1.35s ease-in-out forwards;
 }
 @keyframes fetch-bounce{
-0%{opacity:0;transform:translate(0,0) scale(.7)}
-10%{opacity:1;transform:translate(10px,-5px) scale(1)}
-25%{opacity:1;transform:translate(65px,-30px) rotate(100deg)}
-50%{opacity:1;transform:translate(125px,0) rotate(220deg)}
-75%{opacity:1;transform:translate(190px,-30px) rotate(320deg)}
-100%{opacity:0;transform:translate(245px,0) rotate(440deg)}
+0%{opacity:0;transform:translateY(0) scale(.92)}
+12%{opacity:1;transform:translateY(0) scale(1)}
+35%{opacity:1;transform:translateY(-13px) scale(1)}
+52%{opacity:1;transform:translateY(0) scale(1)}
+72%{opacity:1;transform:translateY(-7px) scale(1)}
+88%,100%{opacity:1;transform:translateY(0) scale(1)}
 }
 @media(prefers-reduced-motion:reduce){
 .fetch-ball.fetching{animation-duration:.01ms}
