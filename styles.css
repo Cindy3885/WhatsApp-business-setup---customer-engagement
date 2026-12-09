@@ -94,10 +94,35 @@ footer{background:#fff;padding:28px 7%;display:flex;align-items:center;justify-c
 .xolo-face .muzzle{fill:#d8b8ad}
 .xolo-face .nose{fill:#30262a}
 
-.messages{padding:14px;flex:1;overflow:auto;background:#faf9fd}
+.messages{padding:14px;flex:1;overflow:auto;background:#faf9fd;position:relative}
 .messages p{max-width:90%;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.5}
 .bot{background:#eeebfa;color:#29263d}
 .user{margin-left:auto;background:var(--navy);color:white}
+
+.fetch-ball{
+position:absolute;
+left:16px;
+bottom:12px;
+font-size:23px;
+opacity:0;
+pointer-events:none;
+z-index:2;
+}
+.fetch-ball.fetching{
+animation:fetch-bounce .9s ease-out forwards;
+}
+@keyframes fetch-bounce{
+0%{opacity:0;transform:translate(0,0) scale(.7)}
+10%{opacity:1;transform:translate(10px,-5px) scale(1)}
+25%{opacity:1;transform:translate(65px,-30px) rotate(100deg)}
+50%{opacity:1;transform:translate(125px,0) rotate(220deg)}
+75%{opacity:1;transform:translate(190px,-30px) rotate(320deg)}
+100%{opacity:0;transform:translate(245px,0) rotate(440deg)}
+}
+@media(prefers-reduced-motion:reduce){
+.fetch-ball.fetching{animation-duration:.01ms}
+}
+
 .quick{display:flex;gap:5px;flex-wrap:wrap;padding:8px}
 .quick button{border:1px solid #e3defa;background:white;color:#6e5fc5;border-radius:18px;padding:6px 9px;font-size:10px;cursor:pointer}
 #chatForm{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
