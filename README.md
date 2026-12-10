@@ -3,9 +3,9 @@
 
 **Project 01 | Business Operations & Digital Solutions**
 
-A practical WhatsApp Business setup supported by a custom website, customer enquiry information and Skye, an interactive website assistant.
+A practical customer engagement project combining a configured WhatsApp Business profile, a supporting business website and Skye, an AI-powered website assistant.
 
-The project demonstrates how a small business can combine an accessible online presence with organised customer communication and an interactive way for visitors to explore services and portfolio examples.
+The project demonstrates how a small business can combine an accessible online presence with organised customer communication, interactive service information and an intelligent conversational assistant.
 
 ---
 
@@ -19,54 +19,147 @@ The website is shared with customers through the WhatsApp Business welcome messa
 
 - Business and service information.
 - Customer enquiry support and direct contact options.
-- Skye – an interactive, dog-themed website assistant.
-- Answers to common questions about the business and services.
+- Skye – an AI-powered, dog-themed website assistant.
+- Natural-language conversations about services and business topics.
+- Context-aware responses using conversation history.
+- Business knowledge supplied through Skye's AI system instructions.
 - Information about Cindy's professional background and public profile.
 - Recommendations of relevant portfolio projects.
 - Clickable project, website and contact links.
-- A responsive website experience.
+- Responsive website experience.
 
 ---
 
-## Skye – Website Assistant
+## Skye – AI-Powered Website Assistant
 
 **[Visit the Website and Chat with Skye](https://cindy3885.github.io/WhatsApp-business-setup---customer-engagement/)**
 
-Skye is the website's interactive assistant and customer-facing mascot.
+Skye is the website's AI-powered conversational assistant and customer-facing mascot.
 
-She helps visitors explore the business, understand the services, learn about Cindy, discover relevant portfolio examples and find the right way to make contact.
+Unlike a conventional scripted FAQ chatbot, Skye uses a live AI backend to understand visitor messages, interpret conversational context and generate responses dynamically.
 
-### Skye's Personality
+Her purpose is to help visitors explore the business, understand the services, discover relevant portfolio examples and find the right way to make contact.
 
-Skye is based on Cindy's real dog:
+### AI Architecture & Technology
 
-- Female Xoloitzcuintli (Mexican hairless dog).
-- Around 13 years old.
-- A little reserved, observant and affectionate.
-- Loves playing fetch with a ball.
-- Enjoys soccer and tennis-ball games.
-- Has a soft spot for teddy bears.
-- Favourite treats include steak, biltong and chicken, especially roasted chicken.
-- Appreciates being around a good braai.
+Skye's conversational intelligence is powered by:
 
-Skye's tone is warm, friendly, playful and occasionally cheeky, while remaining professional when assisting customers.
+| Technology | Purpose |
+|---|---|
+| Cloudflare Workers | Hosts the server-side AI backend and processes chat requests. |
+| Groq API | Provides access to the language model. |
+| `openai/gpt-oss-120b` | Language model used to generate conversational responses. |
+| JavaScript | Handles website interactions and communication with the AI backend. |
+| JSON | Structures AI responses for the website to process. |
+| HTML and CSS | Provide the website interface and chat presentation. |
+| GitHub Pages | Hosts the supporting website. |
 
-She responds calmly to frustrated or rude visitors and does not encourage arguments or unprofessional exchanges.
+**AI backend:** `skye-ai-brain`
+
+The website sends visitor messages and available conversation history to the Cloudflare Worker. The Worker securely accesses the Groq API using a server-side secret and returns a structured response to the website.
+
+The Groq API key is stored as a Cloudflare Worker secret rather than exposed in the website's frontend code.
+
+### Business Knowledge Base & AI System Instructions
+
+Skye's AI brain includes a dedicated business knowledge base embedded directly in her system prompt.
+
+This knowledge base gives the AI model an approved body of information about Cindy's business, services, professional background, portfolio and communication requirements.
+
+It provides the foundation for Skye's business-related responses and helps her answer visitors consistently and appropriately.
+
+The knowledge base includes:
+
+- Cindy's public professional profile and business introduction.
+- Independent digital solutions and services.
+- Business operations and process improvement.
+- Workflow automation and CRM concepts.
+- AI-assisted tools and digital solutions.
+- Portfolio projects, descriptions and relevant links.
+- Guidance on recommending suitable portfolio examples.
+- Customer enquiries and initial lead qualification.
+- Project discussions and general expectations.
+- Skye's identity, personality and conversational style.
+- Humour, playful interaction and appropriate professional behaviour.
+- Sentiment recognition and responses to frustrated visitors.
+- Privacy rules and information Skye must never disclose.
+- Service limitations and situations requiring human intervention.
+
+The knowledge base works together with the language model's natural-language understanding and supplied conversation history.
+
+This allows Skye to interpret visitor questions, use the relevant business information and generate responses in a natural conversational way rather than relying exclusively on predefined question-and-answer scripts.
+
+The knowledge base is maintained through the Cloudflare Worker's system prompt and can be updated as Cindy's business, services and portfolio develop.
+
+**Technical implementation:** This is a prompt-based business knowledge base embedded in the AI system instructions. It is not a separate vector database, external document-retrieval system or independently searchable customer database.
+
+### Skye's Conversational Capabilities
+
+Skye is designed to:
+
+- Understand natural-language questions rather than relying only on predefined keyword matches.
+- Interpret spelling mistakes, informal language and incomplete questions.
+- Generate responses based on the visitor's actual message.
+- Use recent conversation history to maintain context.
+- Avoid unnecessarily repeating questions or introducing herself repeatedly.
+- Explain business services and digital solutions.
+- Discuss portfolio projects and recommend relevant examples.
+- Ask useful follow-up questions when clarification is needed.
+- Recognise when a conversation requires human intervention.
+- Return structured information including intent, sentiment and escalation indicators.
+
+### Personality & Conversational Behaviour
+
+Skye has a distinctive personality rather than a generic corporate chatbot voice.
+
+Her personality is:
+
+- Warm, intelligent and approachable.
+- Cheeky, playful and quick-witted.
+- Occasionally sarcastic and mischievous.
+- Naturally humorous without forcing jokes into every response.
+- Helpful and capable when dealing with genuine business enquiries.
+
+She can participate in casual conversation, respond to playful teasing and use humour appropriately.
+
+Her behaviour is also designed to adapt to the visitor's emotional tone. She should recognise frustration and dissatisfaction, remain calm when someone is upset and put humour aside when a conversation requires a serious response.
+
+### Sentiment & Human Handover
+
+The AI system instructions guide Skye to recognise and classify conversational sentiment using the following categories:
+
+- Positive
+- Neutral
+- Confused
+- Frustrated
+- Angry
+- Dissatisfied
+
+She is also instructed to recognise profanity, distinguish ordinary expressions of frustration from abusive behaviour and avoid retaliating when visitors are hostile.
+
+The structured response includes a `needs_human` indicator so the website can identify conversations that may require Cindy's attention.
+
+This is prompt-guided AI classification, not a separately trained sentiment-analysis model.
 
 ### What Skye Can Help With
 
-Skye's knowledge base covers:
+Skye's business knowledge covers:
 
 - Business services and general enquiries.
 - Websites and online presence.
 - Custom tools and software concepts.
 - Workflow and business process automation.
+- CRM solutions and customer management concepts.
 - Digital assistants and practical AI applications.
 - Pricing enquiries and the quotation process.
 - General project expectations and next steps.
-- Cindy's public professional profile and interests.
+- Cindy's approved public professional profile.
 - Relevant portfolio examples and project links.
 - Contact information and remote service availability.
+
+Skye can discuss a visitor's business problem and help identify a possible practical digital solution.
+
+She must not invent prices, qualifications, clients, results, service guarantees or technical capabilities.
 
 ### Portfolio Project Recommendations
 
@@ -93,11 +186,11 @@ Examples include:
 
 Skye aims to recommend one or two relevant examples rather than overwhelming visitors with the entire portfolio.
 
-She explains what an example demonstrates and whether it is a live browser demonstration or a GitHub project repository.
+She should explain what an example demonstrates and whether it is a live browser demonstration or a GitHub project repository.
 
-She also makes it clear that portfolio demonstrations are examples of work and concepts. They should not automatically be interpreted as production-ready commercial systems or software deployed for clients.
+Portfolio demonstrations are examples of work and concepts. They should not automatically be interpreted as production-ready commercial systems or software deployed for clients.
 
-### Enquiry and Lead Qualification
+### Enquiry & Lead Qualification
 
 When a visitor expresses interest in discussing a project, Skye can collect a few initial details:
 
@@ -105,19 +198,17 @@ When a visitor expresses interest in discussing a project, Skye can collect a fe
 2. The service, tool or solution required.
 3. The desired outcome or problem they would like to solve.
 
-Skye then prepares an enquiry summary and provides a WhatsApp link.
+Skye can help prepare an enquiry summary and provide a WhatsApp contact link.
 
 The visitor reviews and sends the message themselves. Skye does not automatically send messages or submit enquiries on the visitor's behalf.
 
-### Cindy's Public Profile and Personal Introduction
+### Cindy's Public Profile & Personal Introduction
 
 Skye can answer questions about Cindy beyond simply listing services.
 
-Her public introduction describes Cindy as an independent digital solutions builder based in Centurion, South Africa.
+Her public introduction describes Cindy as an independent digital solutions provider based in Centurion, South Africa.
 
 Cindy is creative, caring, curious, resourceful and persistent. She enjoys taking ideas and practical problems and working out how to turn them into useful digital products.
-
-She is determined and likes seeing things through. She can be a little stubborn when she believes something is worth getting right, but she is also willing to learn, experiment, troubleshoot and change direction when a better approach becomes clear.
 
 She particularly enjoys:
 
@@ -132,7 +223,7 @@ She particularly enjoys:
 
 Skye can describe Cindy's strengths in a professional and approachable way without exaggerating her qualifications or claiming experience she does not have.
 
-### Privacy and Information Boundaries
+### Privacy & Information Boundaries
 
 Skye is designed to share approved public business and professional information, not private personal or employment details.
 
@@ -159,15 +250,15 @@ If asked about Cindy's current employment, Skye should politely explain that Cin
 
 Skye must not guess, speculate or reveal information simply because a visitor asks.
 
-### Assistant Limitations
+### AI Assistant Limitations
 
-Skye is currently a scripted, rule-based website assistant.
+Skye uses a live language model to generate responses, but this does not mean she has unrestricted access to business systems or external information.
 
-She uses predefined knowledge, pattern matching and conversation logic to respond to visitor questions.
+She does not independently access private customer records, manage bookings, issue quotations, send WhatsApp messages or perform business transactions.
 
-She is not currently a fully AI-powered chatbot, does not independently access external systems and does not have access to private business records.
+Her answers depend on the information supplied to the AI, the business knowledge included in her system prompt and the instructions configured in the Worker.
 
-Her role is to provide helpful initial information, guide visitors towards relevant examples and make it easier to contact Cindy.
+Human judgement remains necessary for quotations, project commitments, sensitive enquiries and decisions requiring Cindy's approval.
 
 ---
 
@@ -273,11 +364,14 @@ The completed setup provides a more structured approach to:
 - Organising conversations and contacts.
 - Managing potential customer enquiries and follow-ups.
 - Supporting day-to-day business communication.
-- Giving visitors a more interactive way to explore relevant services and project examples.
+- Giving visitors an interactive way to explore relevant services and project examples.
+- Providing a more natural conversational experience through an AI-powered website assistant.
 
 ---
 
 ## Skills Demonstrated
+
+### Business Operations & Customer Engagement
 
 - WhatsApp Business configuration.
 - Business administration and organisation.
@@ -287,16 +381,40 @@ The completed setup provides a more structured approach to:
 - Customer enquiry management.
 - Workflow organisation.
 - Practical problem-solving.
-- Research and implementation of digital tools.
+- Privacy-aware customer communication.
+
+### Website & Digital Development
+
 - Website development using HTML, CSS and JavaScript.
 - Interactive website functionality.
 - Basic user experience design.
-- Rule-based chatbot logic.
+- Responsive website presentation.
+- Frontend-to-backend API communication.
+
+### AI & Conversational Systems
+
+- AI assistant integration.
+- Cloudflare Worker deployment and configuration.
+- Groq API integration.
+- Language model configuration.
+- AI prompt design and instruction development.
+- Business knowledge-base design and implementation within AI system instructions.
+- Natural-language conversational handling.
+- Context-aware conversation history.
+- Structured JSON responses.
+- Intent classification.
+- Prompt-guided sentiment classification.
+- Human handover indicators.
+- Privacy and response-boundary instructions.
+- AI response testing and refinement.
+
+### Customer Journey & Enquiry Management
+
 - Knowledge-base organisation.
-- Conversation and intent matching.
 - Portfolio presentation and project recommendations.
 - Initial lead qualification.
-- Privacy-aware customer communication.
+- Customer communication planning.
+- Direct contact and enquiry pathways.
 
 ---
 
@@ -306,11 +424,25 @@ The completed setup provides a more structured approach to:
 |---|---|
 | `index.html` | Website structure and content |
 | `styles.css` | Website styling, layout and animations |
-| `app.js` | Website interactions, Skye's knowledge base and chat functionality |
+| `app.js` | Website interactions, chat interface and AI communication |
 
-**Technologies:** HTML, CSS and JavaScript.
+### AI Backend
 
-**Hosting:** GitHub Pages.
+| Component | Purpose |
+|---|---|
+| Cloudflare Worker: `skye-ai-brain` | Receives chat requests and manages AI communication |
+| Groq API | Connects the Worker to the language model |
+| `openai/gpt-oss-120b` | Generates Skye's conversational responses |
+| `GROQ_API_KEY` | Server-side secret used to authenticate API requests |
+| System Prompt | Contains Skye's personality, business knowledge base, instructions and privacy boundaries |
+
+**Website technologies:** HTML, CSS and JavaScript.
+
+**AI backend technologies:** Cloudflare Workers, Groq API and JSON.
+
+**Website hosting:** GitHub Pages.
+
+**AI backend hosting:** Cloudflare Workers.
 
 ---
 
@@ -320,15 +452,37 @@ The completed setup provides a more structured approach to:
 
 **Supporting Website:** Published on GitHub Pages.
 
-**Skye Live Chat:** Implemented as a scripted interactive website feature with an expanded knowledge base, project recommendations, public profile information and initial enquiry qualification.
+**Skye Live Chat:** AI-powered conversational assistant connected to a live AI backend.
 
-**AI Integration:** Not currently implemented in Skye. The assistant is rule-based and does not use a live AI model.
+**Business Knowledge Base:** Implemented within Skye's AI system prompt, providing approved business information, portfolio context, personality instructions and privacy boundaries.
 
-This project forms part of an ongoing portfolio demonstrating practical business solutions, digital tools, customer communication and ways to improve everyday business processes.
+**Cloudflare Worker:** Deployed and responding successfully.
+
+**AI Model:** `openai/gpt-oss-120b` through Groq.
+
+**Conversation Intelligence:** Natural-language response generation with supplied conversation history and contextual handling.
+
+**Personality & Behaviour:** Configured with a distinctive conversational personality, humour, emotional-awareness instructions and privacy boundaries.
+
+**Structured AI Output:** Configured to return JSON containing the response, intent, sentiment, follow-up question and human-intervention indicator.
+
+**WhatsApp AI Integration:** Not implemented. WhatsApp Business remains a separate communication channel linked to the supporting website.
+
+This project demonstrates the progression from a basic interactive website assistant to an AI-powered conversational assistant supported by a separately hosted backend and a dedicated business knowledge base.
 
 ---
 
-This is an independent portfolio project based on my own business setup. It demonstrates practical implementation of existing platform features and a custom-built supporting website. Skye is a scripted chat feature, not an AI-powered assistant.
+## Project Scope & Notes
+
+This is an independent portfolio project based on my own business setup.
+
+It demonstrates practical implementation of WhatsApp Business features, a custom-built website and an AI-powered website assistant.
+
+The AI assistant is connected to a live language model and supplied with a business knowledge base through its system instructions. It is not a complete autonomous business system.
+
+It does not independently manage customer records, send messages, process payments or perform transactions.
+
+The WhatsApp Business setup and website chat are connected through the customer journey, but the AI assistant is not integrated directly into WhatsApp.
 
 ---
 
