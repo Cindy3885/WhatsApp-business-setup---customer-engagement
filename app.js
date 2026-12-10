@@ -1,1441 +1,2383 @@
 
-/* =========================================================
-   SKYE – DIGITAL SOLUTIONS BY CINDY SWIGELAAR
-   Complete website assistant and knowledge base
-   Version: 6.0
-   ========================================================= */
+/* ============================================================
+   SKYE 3.2 — ADVANCED BUSINESS CONVERSATION ASSISTANT
 
-/* =========================================================
-   IMPORTANT PRIVACY RULES
-   ---------------------------------------------------------
-   Skye may share Cindy's public professional profile,
-   personality, interests, portfolio and service information.
+   Cindy Swigelaar
+   Independent Business Operations & Digital Solutions Provider
 
-   Skye MUST NOT disclose:
-   - Cindy's current employer or workplace.
-   - Where Cindy currently works.
-   - Cindy's current job title, duties or employment details.
-   - Private employment circumstances.
-   - Private relationship or marital status.
-   - Sensitive personal information not approved for sharing.
+   FEATURES
+   - Context-aware conversations
+   - Guided service discovery
+   - Intelligent follow-up questions
+   - Dynamic lead qualification
+   - Pricing and quotation guidance
+   - Service-specific conversation paths
+   - Sentiment and frustration detection
+   - Portfolio intent protection
+   - Human handover signals
+   - Conversation memory
+   - Website contact information
+   - GitHub and portfolio links
+   - Secure AI backend integration point
+   - Skye's Lucky Dip giveaway and email entry
+   - Natural conversation farewell handling
 
-   If asked about current employment, politely explain that
-   Cindy keeps those details private and redirect to her
-   independent digital solutions work.
+   NOTE:
+   Local conversation intelligence is included.
+   Genuine AI reasoning requires the secure AI backend.
+   ============================================================ */
 
-   Cindy is based in Centurion, South Africa, and is open
-   to remote projects and remote service delivery.
+(() => {
+  "use strict";
 
-   Never invent prices, deadlines, guarantees, qualifications,
-   client relationships or production capabilities.
-   ========================================================= */
+  /* ==========================================================
+     1. CONFIGURATION
+     ========================================================== */
 
+  const CONFIG = {
+    AI_ENDPOINT: "",
 
-/* -------------------- NAVIGATION -------------------- */
+    WHATSAPP: "https://wa.me/message/EH5EIYA6LOKPK1",
 
-const nav = document.getElementById('nav');
-const menu = document.getElementById('menu');
+    EMAIL: "cindy.swig26@gmail.com",
 
-if (menu && nav) {
-  menu.addEventListener('click', () => {
-    nav.classList.toggle('open');
-  });
+    PHONE: "076 960 8871",
 
-  nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-    });
-  });
-}
+    PHONE_LINK: "+27769608871",
 
-const year = document.getElementById('year');
+    GITHUB: "https://github.com/cindy3885",
 
-if (year) {
-  year.textContent = new Date().getFullYear();
-}
+    PROJECTS:
+      "https://github.com/cindy3885?tab=repositories",
 
+    MAX_HISTORY: 20,
 
-/* -------------------- CHAT ELEMENTS -------------------- */
+    AI_TIMEOUT: 22000,
 
-const chat = document.getElementById('chat');
-const messages = document.getElementById('messages');
-const input = document.getElementById('chatInput');
-const fetchBall = document.getElementById('fetchBall');
-
-const WHATSAPP = 'https://wa.me/message/EH5EIYA6LOKPK1';
-const WHATSAPP_NUMBER = '27769608871';
-const EMAIL = 'cindy.swig26@gmail.com';
-const PHONE = '076 960 8871';
-const WEBSITE = 'https://sites.google.com/view/cindy-swigelaar/';
-
-let lastTopic = null;
-let lastAnswer = null;
-let lastQuestion = '';
-let lastRecommendedProjects = [];
-let conversationQueue = Promise.resolve();
-let leadStage = null;
-let leadDetails = {
-  business: '',
-  requirement: '',
-  outcome: ''
-};
-
-
-/* -------------------- OPEN AND CLOSE CHAT -------------------- */
-
-function openChat() {
-  if (!chat) return;
-
-  chat.classList.add('open');
-  chat.setAttribute('aria-hidden', 'false');
-
-  if (input) input.focus();
-}
-
-function closeChat() {
-  if (!chat) return;
-
-  chat.classList.remove('open');
-  chat.setAttribute('aria-hidden', 'true');
-}
-
-document.getElementById('launcher')?.addEventListener('click', openChat);
-document.getElementById('openChat')?.addEventListener('click', openChat);
-document.getElementById('close')?.addEventListener('click', closeChat);
-
-
-/* -------------------- SAFE MESSAGE DISPLAY -------------------- */
-
-/*
-  Bot messages support clickable website, email and phone links.
-  Visitor messages are always displayed as plain text.
-  Text is never inserted as raw HTML.
-*/
-
-function appendLinkedText(container, text) {
-  const urlPattern =
-    /(https?:\/\/[^\s]+|www\.[^\s]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\+?\d[\d\s()-]{7,}\d)/gi;
-
-  let position = 0;
-  let match;
-
-  while ((match = urlPattern.exec(text)) !== null) {
-    const preceding = text.slice(position, match.index);
-
-    if (preceding) {
-      container.appendChild(document.createTextNode(preceding));
-    }
-
-    const value = match[0];
-    const link = document.createElement('a');
-
-    if (/^https?:\/\//i.test(value) || /^www\./i.test(value)) {
-      const href = value.startsWith('www.')
-        ? 'https://' + value
-        : value;
-
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = value;
-    } else if (value.includes('@')) {
-      link.href = 'mailto:' + value;
-      link.textContent = value;
-    } else {
-      const digits = value.replace(/\D/g, '');
-      link.href = 'tel:' + digits;
-      link.textContent = value;
-    }
-
-    container.appendChild(link);
-    position = urlPattern.lastIndex;
-  }
-
-  if (position < text.length) {
-    container.appendChild(
-      document.createTextNode(text.slice(position))
-    );
-  }
-}
-
-function addMessage(text, who = 'bot') {
-  if (!messages) return;
-
-  const p = document.createElement('p');
-  p.className = who;
-
-  if (who === 'bot') {
-    appendLinkedText(p, text);
-  } else {
-    p.textContent = text;
-  }
-
-  messages.appendChild(p);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-
-/* -------------------- SKYE'S TENNIS BALL -------------------- */
-
-function playFetch() {
-  if (!fetchBall) return;
-
-  fetchBall.classList.remove('fetching');
-
-  void fetchBall.offsetWidth;
-
-  fetchBall.classList.add('fetching');
-}
-
-
-/* -------------------- TEXT HELPERS -------------------- */
-
-function normalise(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/[’']/g, '')
-    .replace(/[^\w\s-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function matches(text, patterns) {
-  return patterns.some(pattern => pattern.test(text));
-}
-
-function containsAny(text, words) {
-  return words.some(word => text.includes(word));
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-
-/* =========================================================
-   SKYE'S KNOWLEDGE BASE
-   ========================================================= */
-
-const SKYE = {
-  name: 'Skye',
-  age: 'Around 13 years old',
-  breed: 'Female Xoloitzcuintli (Mexican hairless dog)',
-  personality: 'A little reserved, observant and affectionate',
-  favouriteActivities: [
-    'Playing fetch with a ball',
-    'Being around people she knows',
-    'Enjoying a good braai atmosphere',
-    'Having her teddy bears nearby'
-  ],
-  favouriteTreats: [
-    'Steak',
-    'Biltong',
-    'Chicken',
-    'Roasted chicken'
-  ],
-  favouriteSports: [
-    'Tennis-ball fetch',
-    'Soccer'
-  ]
-};
-
-
-/* -------------------- PROJECT CATALOGUE -------------------- */
-
-/*
-  Project descriptions are deliberately honest.
-  A live portfolio demonstration is not automatically a
-  production deployment or a commercial client installation.
-*/
-
-const projects = [
-  {
-    id: 'motionbase',
-    name: 'MotionBase',
-    category: 'Workshop and job management',
-    type: 'Live browser demonstration',
-    url: 'https://cindy3885.github.io/MotionBase/',
-    keywords: [
-      'workshop', 'job management', 'job tracking',
-      'repair jobs', 'work orders', 'job board',
-      'vehicle workshop', 'workshop management'
-    ],
-    description:
-      'A workshop and operations platform demonstration featuring a dashboard, job management, workflow tracking, a visual job board, customer communication drafting, calculators and reporting.',
-    limitation:
-      'It is a browser-based portfolio demonstration. Its data is stored locally in the browser; it is not a production-ready multi-user system with a live backend.'
-  },
-  {
-    id: 'opsdesk',
-    name: 'OpsDesk',
-    category: 'Business operations',
-    type: 'Live browser demonstration',
-    url: 'https://cindy3885.github.io/OpsDesk-business-operations-hub/',
-    keywords: [
-      'operations', 'business operations', 'tasks',
-      'approvals', 'follow ups', 'business hub',
-      'operations hub', 'workflow tracking'
-    ],
-    description:
-      'A business operations hub demonstration covering contacts, enquiries, requests, tasks, workflows, approvals, follow-ups, activity tracking, reports and data export/import.',
-    limitation:
-      'It uses local browser storage rather than a live multi-user database.'
-  },
-  {
-    id: 'hrassist',
-    name: 'HR Assist',
-    category: 'Human resources',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/HR-Assist',
-    keywords: [
-      'hr', 'human resources', 'employee management',
-      'staff records', 'leave management', 'hr system',
-      'personnel'
-    ],
-    description:
-      'A portfolio project exploring digital support for HR and employee-related administration.'
-  },
-  {
-    id: 'crm',
-    name: 'VANTIQ CRM',
-    category: 'Customer relationship management',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/CRM-Customer-Relationship-Management',
-    keywords: [
-      'crm', 'customer management', 'customer relationships',
-      'sales pipeline', 'contacts', 'leads',
-      'customer follow up', 'client management'
-    ],
-    description:
-      'A CRM demonstration exploring contact and lead management, sales pipeline tracking, follow-ups, communication history, reporting and an automation-centre concept.',
-    limitation:
-      'The demonstration uses fictional data and local browser storage, not a live CRM database or external messaging service.'
-  },
-  {
-    id: 'leadcapture',
-    name: 'Lead Capture',
-    category: 'Enquiry and lead management',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/LeadCapture-Business-Enquiry-Management',
-    keywords: [
-      'lead capture', 'enquiry', 'inquiry', 'enquiry form',
-      'lead management', 'lead tracking', 'google forms',
-      'google sheets', 'customer enquiries'
-    ],
-    description:
-      'A practical enquiry workflow using Google Forms and Google Sheets to capture enquiries, track their status and outcomes, manage follow-ups and display a dashboard. The demonstration uses fictional data.'
-  },
-  {
-    id: 'assistantstudio',
-    name: 'AI Business Assistant Studio',
-    category: 'AI assistants and business workflows',
-    type: 'Live application demonstration',
-    url: 'https://cindy3885.github.io/AI-Business-Assistant-Agent-Studio/studio/',
-    keywords: [
-      'ai', 'artificial intelligence', 'ai assistant',
-      'business assistant', 'digital assistant',
-      'business manager', 'ai agents', 'assistant studio'
-    ],
-    description:
-      'A working portfolio application demonstrating AI assistants and AI-assisted business workflows.'
-  },
-  {
-    id: 'zendesk',
-    name: 'Zendesk AI Customer Support Projects',
-    category: 'Customer support and AI',
-    type: 'GitHub project repositories',
-    url: 'https://github.com/Cindy3885/AI-Powered-Zendesk-Ticket-Intelligence-Support-Automation',
-    extraUrl:
-      'https://github.com/Cindy3885/Zendesk-AI-Customer-Support-Agent',
-    keywords: [
-      'zendesk', 'customer support', 'support tickets',
-      'ticket summaries', 'ticket categorisation',
-      'support automation', 'customer service assistant'
-    ],
-    description:
-      'Portfolio work exploring AI-assisted ticket understanding, categorisation, urgency assessment, suggested responses and human-approved support workflows.',
-    limitation:
-      'These are portfolio demonstrations, not a live commercial support service.'
-  },
-  {
-    id: 'customindustry',
-    name: 'Custom Industry Tools',
-    category: 'Industry-specific digital tools',
-    type: 'Live browser demonstration',
-    url: 'https://cindy3885.github.io/Custom_Industry_Tools/',
-    keywords: [
-      'industry tools', 'custom industry', 'gate',
-      'garage door', 'electric fence', 'security',
-      'industry specific', 'specialist calculator'
-    ],
-    description:
-      'A collection of practical digital tools for industries including gate automation, electric fencing, garage doors and property security.'
-  },
-  {
-    id: 'games',
-    name: 'Heavy Vehicle Games',
-    category: 'Games and interactive experiences',
-    type: 'Live browser demonstration',
-    url: 'https://cindy3885.github.io/Heavy-vehicle-games/',
-    keywords: [
-      'game', 'games', 'gaming', 'interactive',
-      'interactive experience', 'entertainment',
-      'fun', 'play'
-    ],
-    description:
-      'A collection of interactive games including GP Truck Aid Recovery Run, Heavy Metal Word Challenge and Workshop Snake.'
-  },
-  {
-    id: 'fleetsafe',
-    name: 'FleetSafe Pro',
-    category: 'Fleet safety and compliance',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/FleetSafe',
-    keywords: [
-      'fleet', 'fleet safety', 'vehicle compliance',
-      'driver compliance', 'inspections',
-      'risk assessments', 'incidents'
-    ],
-    description:
-      'A fleet safety and compliance application demonstration covering vehicle and driver records, hazard identification, risk assessments, inspections, incident recording and corrective actions.'
-  },
-  {
-    id: 'rustenburg',
-    name: 'Rustenburg Gate & Door Website',
-    category: 'Business website',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/Rustenburg-gate-door-website',
-    keywords: [
-      'website', 'web design', 'business website',
-      'company website', 'online presence',
-      'gate website', 'service website'
-    ],
-    description:
-      'A website portfolio project for a gate and door business.'
-  },
-  {
-    id: 'portfolio',
-    name: 'Personal Portfolio Website',
-    category: 'Website and online presence',
-    type: 'Live website',
-    url: 'https://sites.google.com/view/cindy-swigelaar/',
-    keywords: [
-      'portfolio website', 'personal website',
-      'website example', 'online portfolio',
-      'services website'
-    ],
-    description:
-      'Cindy’s own portfolio website presenting her digital solutions work, projects and areas of interest.'
-  },
-  {
-    id: 'shopify',
-    name: 'Shopify Store Setup',
-    category: 'E-commerce',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/Shopify-store-setup',
-    keywords: [
-      'shopify', 'ecommerce', 'e-commerce',
-      'online store', 'online shop', 'store setup',
-      'product catalogue'
-    ],
-    description:
-      'A Shopify storefront demonstration exploring product listings, collections, variants, SKUs, a shopping cart and checkout experience.',
-    limitation:
-      'This was a demonstration project and is not currently operated as a live store.'
-  },
-  {
-    id: 'supplierapi',
-    name: 'Supplier API Integration',
-    category: 'API and data integration',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/Supplier-API-Integration',
-    keywords: [
-      'api', 'integration', 'supplier integration',
-      'data integration', 'inventory sync',
-      'shopify integration', 'json'
-    ],
-    description:
-      'A practical integration project involving REST APIs, JSON, Postman, PowerShell and Shopify GraphQL. Confidential supplier and client details are not shared.'
-  },
-  {
-    id: 'automationlab',
-    name: 'Business-Wide Automation Lab',
-    category: 'Workflow automation',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/Business-Wide-Automation-Lab',
-    keywords: [
-      'business automation', 'workflow automation',
-      'automate business', 'business-wide automation',
-      'automated workflows', 'process automation'
-    ],
-    description:
-      'A portfolio project exploring practical automation across business activities and connected workflows.'
-  },
-  {
-    id: 'gptruckaid',
-    name: 'GP Truck Aid Digital Operations Tools',
-    category: 'Industry-specific digital tools',
-    type: 'GitHub project repository',
-    url: 'https://github.com/Cindy3885/GP-truck-aid-digital-operations-tools',
-    keywords: [
-      'truck aid', 'recovery', 'breakdown',
-      'roadside assistance', 'truck tools',
-      'transport tools'
-    ],
-    description:
-      'A digital operations concept for heavy-vehicle recovery and repair-related services.'
-  }
-];
-
-
-/* -------------------- PROJECT RECOMMENDATIONS -------------------- */
-
-function findProjects(text, limit = 2) {
-  const query = normalise(text);
-  const scored = [];
-
-  for (const project of projects) {
-    let score = 0;
-
-    for (const keyword of project.keywords) {
-      const term = normalise(keyword);
-
-      if (!term) continue;
-
-      if (query === term) {
-        score += 8;
-      } else if (query.includes(term)) {
-        score += term.includes(' ') ? 5 : 3;
-      } else if (term.includes(query) && query.length > 4) {
-        score += 1;
-      }
-    }
-
-    if (score > 0) {
-      scored.push({ project, score });
-    }
-  }
-
-  scored.sort((a, b) => b.score - a.score);
-
-  return scored
-    .slice(0, limit)
-    .map(item => item.project);
-}
-
-function projectDescription(project) {
-  let answer =
-    project.name + ' – ' + project.category + '.\n' +
-    project.description + '\n\n' +
-    'Type: ' + project.type + '\n' +
-    'View: ' + project.url;
-
-  if (project.extraUrl) {
-    answer += '\nAdditional project: ' + project.extraUrl;
-  }
-
-  if (project.limitation) {
-    answer += '\n\nA note about the demonstration: ' + project.limitation;
-  }
-
-  return answer;
-}
-
-function recommendProjects(text) {
-  const found = findProjects(text, 2);
-
-  if (!found.length) return null;
-
-  lastRecommendedProjects = found;
-
-  let answer = 'A couple of examples may be relevant to what you have in mind:\n\n';
-
-  found.forEach((project, index) => {
-    answer += (index + 1) + '. ' + projectDescription(project) + '\n\n';
-  });
-
-  answer +=
-    'These are portfolio examples to show the type of work and thinking involved. ' +
-    'They are not automatically ready-made commercial products. ' +
-    'Are you looking for something similar, or do you have a different idea in mind?';
-
-  return answer;
-}
-
-function showMoreProjects() {
-  if (!lastRecommendedProjects.length) {
-    return 'Tell me what type of solution you are interested in and I’ll look for the most relevant examples.';
-  }
-
-  const alreadyShown = new Set(
-    lastRecommendedProjects.map(project => project.id)
-  );
-
-  const alternatives = projects
-    .filter(project => !alreadyShown.has(project.id))
-    .slice(0, 3);
-
-  if (!alternatives.length) {
-    return 'You have seen the most relevant examples I can suggest for that topic. You can explore the full portfolio here: ' + WEBSITE;
-  }
-
-  let answer = 'Here are a few other projects you may find interesting:\n\n';
-
-  alternatives.forEach((project, index) => {
-    answer += (index + 1) + '. ' + projectDescription(project) + '\n\n';
-  });
-
-  answer += 'You can explore more of Cindy’s work here: ' + WEBSITE;
-
-  lastRecommendedProjects = alternatives;
-
-  return answer;
-}
-
-
-/* -------------------- SKYE'S PERSONALITY -------------------- */
-
-function skyeAnswer(text) {
-  if (matches(text, [
-    /who are you/,
-    /what are you/,
-    /are you a dog/,
-    /tell me about yourself/,
-    /your name/,
-    /are you real/
-  ])) {
-    return 'I’m Skye! Cindy’s four-legged office supervisor, tennis-ball enthusiast and unofficial idea inspector. I help visitors learn about Cindy’s digital solutions, projects and services. I’m a real dog, but this chat is an automated website feature rather than a human or a fully AI-powered chatbot.';
-  }
-
-  if (matches(text, [
-    /how old are you/,
-    /your age/,
-    /how old is skye/
-  ])) {
-    return 'I’m around 13 years old. Still quite capable of supervising a tennis-ball situation, though I do appreciate a sensible nap between important duties.';
-  }
-
-  if (matches(text, [
-    /what breed are you/,
-    /what kind of dog/,
-    /are you a xolo/,
-    /mexican hairless/
-  ])) {
-    return 'I’m a female Xoloitzcuintli, also known as a Mexican hairless dog. A rather distinctive look, don’t you think?';
-  }
-
-  if (matches(text, [
-    /who is your owner/,
-    /who do you belong to/,
-    /who is your human/,
-    /who is cindy to you/
-  ])) {
-    return 'Cindy is my person. She is my human, my family and, naturally, the person responsible for keeping my tennis-ball supply and treats under control.';
-  }
-
-  if (matches(text, [
-    /what is your favourite food/,
-    /what is your favorite food/,
-    /what treats do you like/,
-    /do you like biltong/,
-    /do you like steak/,
-    /do you like chicken/,
-    /do you like roasted chicken/
-  ])) {
-    return 'My favourite treats include steak, biltong and chicken. Roasted chicken is especially hard to resist. I also appreciate a good braai atmosphere. I have excellent taste, obviously.';
-  }
-
-  if (matches(text, [
-    /do you like playing/,
-    /what do you do for fun/,
-    /what are your hobbies/,
-    /do you like balls/,
-    /do you play fetch/
-  ])) {
-    return 'I love playing fetch with a ball, especially a tennis ball. I also enjoy soccer, my teddy bears and being around the people I know. A little playtime makes for a very good day.';
-  }
-
-  if (matches(text, [
-    /are you friendly/,
-    /what are you like/,
-    /your personality/,
-    /are you shy/,
-    /are you reserved/
-  ])) {
-    return 'I’m a little reserved at first, but I have my own quiet charm. I like to observe before deciding whether someone deserves my full attention. A tennis ball can speed up that decision considerably.';
-  }
-
-  return null;
-}
-
-
-/* =========================================================
-   CINDY – PUBLIC PROFESSIONAL AND PERSONAL PROFILE
-   ========================================================= */
-
-function aboutCindyAnswer(text) {
-  const privateEmploymentQuestion = matches(text, [
-    /where does cindy work/,
-    /where is cindy employed/,
-    /who does cindy work for/,
-    /who is her employer/,
-    /what company does she work for/,
-    /what is her current job/,
-    /what does she do at work/,
-    /what is she doing for work/,
-    /what is cindy currently doing/,
-    /what is cindy doing at the moment/,
-    /what industry does she currently work in/,
-    /where is her workplace/,
-    /tell me about her current employment/,
-    /what are her current duties/,
-    /what does she do in her day job/
-  ]);
-
-  if (privateEmploymentQuestion) {
-    return 'Cindy keeps her current employment and workplace details private. I can tell you about her independent digital solutions work, portfolio, practical experience and the types of projects she enjoys building.';
-  }
-
-  if (matches(text, [
-    /is cindy married/,
-    /is she married/,
-    /is cindy engaged/,
-    /is she engaged/,
-    /does cindy have a partner/,
-    /is cindy single/,
-    /relationship status/,
-    /who is cindy dating/
-  ])) {
-    return 'Cindy keeps her private relationship life personal, so I don’t share or speculate about that. I’m happy to tell you about her work, interests and the kind of person she is.';
-  }
-
-  if (matches(text, [
-    /where is cindy based/,
-    /where does cindy live/,
-    /where are you based/,
-    /where is she located/,
-    /what town is cindy in/,
-    /what city is cindy in/,
-    /does cindy work remotely/,
-    /can she work remotely/,
-    /remote work/,
-    /service area/
-  ])) {
-    return 'Cindy is based in Centurion, South Africa. She is open to remote projects and providing digital services remotely, so location does not necessarily need to be a barrier.';
-  }
-
-  if (matches(text, [
-    /what is cindy like/,
-    /what kind of person is cindy/,
-    /describe cindy/,
-    /tell me about cindy as a person/,
-    /what is she like as a person/,
-    /her personality/,
-    /what is her character/,
-    /is cindy nice/,
-    /is she friendly/
-  ])) {
-    return 'Cindy is creative, caring, determined and very persistent. She is someone who likes to see things through rather than leave good ideas sitting on a to-do list forever. She can be a little stubborn when she believes something is worth getting right, but that usually comes from wanting to solve the problem properly. She is practical, curious and resourceful, and she enjoys figuring things out. She also has a caring side, particularly when it comes to animals and the people she values. In short: she has ideas, she gets stuck in, and she keeps going.';
-  }
-
-  if (matches(text, [
-    /what does cindy like/,
-    /what are cindys interests/,
-    /what does she enjoy/,
-    /what does she do outside work/,
-    /what are her hobbies/,
-    /what is she passionate about personally/,
-    /what does cindy enjoy doing/
-  ])) {
-    return 'Cindy enjoys creating things, exploring ideas and turning concepts into something practical. She especially enjoys building games, interactive experiences, custom tools, websites and useful digital products. She has a soft spot for animals and dogs, and she cares deeply about the things and people that matter to her. She also enjoys learning, experimenting with new tools and finding a better way to do something.';
-  }
-
-  if (matches(text, [
-    /is cindy persistent/,
-    /does cindy give up/,
-    /is she determined/,
-    /is she stubborn/,
-    /does she get things done/,
-    /what are her strengths/,
-    /what makes cindy different/,
-    /what is she good at/
-  ])) {
-    return 'Persistence is definitely one of Cindy’s strengths. When she decides to build something or solve a problem, she is willing to learn, experiment, troubleshoot and keep working at it. She can be stubborn about getting something right, but she is also practical enough to rethink an approach when there is a better way. She values progress and working results over simply talking about ideas.';
-  }
-
-  if (matches(text, [
-    /would you recommend cindy/,
-    /why should i work with cindy/,
-    /why hire cindy/,
-    /what would it be like working with her/,
-    /what is she like to work with/,
-    /what can i expect from cindy/
-  ])) {
-    return 'Cindy brings curiosity, practical thinking and persistence to a project. She likes to understand what someone is trying to achieve, look at the problem from a real-world perspective and work towards something useful. She is comfortable learning new tools and exploring different approaches. She is also honest about the difference between what she has completed, what she is demonstrating and what would need further development. She would rather set realistic expectations than promise the moon and deliver a paper aeroplane.';
-  }
-
-  if (matches(text, [
-    /tell me about cindy/,
-    /who is cindy/,
-    /about cindy/,
-    /who is behind the business/,
-    /who runs the business/,
-    /who am i speaking to/,
-    /cindys background/,
-    /her background/
-  ])) {
-    return 'Cindy Swigelaar is an independent digital solutions builder based in Centurion, South Africa. She enjoys creating practical digital products and solving everyday business problems through websites, custom tools, interactive experiences, workflow improvements and digital assistants. She is creative, caring, resourceful and persistent. She likes taking an idea, working out how it could function in the real world and then building and refining it. Her portfolio includes business operations tools, CRM and enquiry-management demonstrations, industry-specific tools, games, websites and AI-assisted projects. She is open to remote projects and working with people beyond her local area.';
-  }
-
-  if (matches(text, [
-    /what is cindy passionate about/,
-    /what does cindy enjoy building/,
-    /what does she like creating/,
-    /what kind of projects does she like/,
-    /what does she love doing/
-  ])) {
-    return 'Cindy particularly enjoys building things. Games, interactive experiences, custom software concepts, useful business tools and websites are all areas she finds exciting. She likes the challenge of taking an idea that might seem a little rough at first and shaping it into something people can actually use. She is also interested in practical AI applications and ways technology can make everyday work easier.';
-  }
-
-  if (matches(text, [
-    /what is cindys professional background/,
-    /what is her professional experience/,
-    /what experience does cindy have/,
-    /what skills does she have/,
-    /what qualifications does she have/,
-    /is cindy a software engineer/,
-    /is she a developer/,
-    /is she an expert/
-  ])) {
-    return 'Cindy is an independent digital solutions builder who develops practical portfolio projects and prototypes. Her experience and project work cover business operations, information management, digital tools, website development, interactive applications, workflow concepts, customer enquiry processes, API and data integration exposure, and AI-assisted prototyping. She is self-aware about her level of experience and does not present herself as a qualified software engineer or claim expertise she does not have. She prefers to demonstrate what she has actually built and explain clearly what a project can and cannot do.';
-  }
-
-  return null;
-}
-
-
-/* -------------------- GENERAL KNOWLEDGE -------------------- */
-
-const knowledge = {
-  services: {
-    patterns: [
-      /what services/,
-      /services do you offer/,
-      /what can you help/,
-      /what do you offer/,
-      /what can cindy do/,
-      /what does the business offer/,
-      /how can you help/,
-      /what do you do for businesses/
-    ],
-    answer: () =>
-      'Cindy works across four main areas:\n\n' +
-      '1. Websites and online presence – business websites and online pages.\n\n' +
-      '2. Custom tools and software – calculators, trackers, dashboards and purpose-built applications.\n\n' +
-      '3. Workflow automation – connecting tasks and tools to reduce repetitive manual work.\n\n' +
-      '4. Digital assistants – helpful assistants for customer questions and routine business processes.\n\n' +
-      'She can also discuss a custom idea that does not fit neatly into one category.'
-  },
-
-  websites: {
-    patterns: [
-      /website/, /web site/, /web page/, /business page/,
-      /online presence/, /google sites/, /landing page/,
-      /business online/
-    ],
-    answer: () =>
-      'Cindy can discuss clean, mobile-friendly websites and online business pages. The aim is to help customers understand what a business offers, find useful information and get in touch. She is also interested in interactive and motion-based website experiences, not just static pages.'
-  },
-
-  software: {
-    patterns: [
-      /custom software/, /software development/, /build an app/,
-      /make an app/, /create an app/, /mobile app/, /web app/,
-      /application/, /custom system/, /business system/,
-      /tailor.?made system/, /system built/
-    ],
-    answer: () =>
-      'Custom software is about building something around the way a business actually works. That could be a job-tracking system, a dashboard, a customer enquiry tool, a calculator or a more connected business application. Cindy prefers to understand the problem first, then work out a sensible scope before suggesting what can be built.'
-  },
-
-  tools: {
-    patterns: [
-      /custom tool/, /business tool/, /calculator/, /tracker/,
-      /dashboard/, /form/, /record keeping/,
-      /organise information/, /organize information/
-    ],
-    answer: () =>
-      'Cindy can create practical digital tools such as calculators, trackers, forms and lightweight dashboards. These can be useful when spreadsheets or manual processes are becoming awkward, or when a business needs a tool designed for one particular job.'
-  },
-
-  automation: {
-    patterns: [
-      /automation/, /automate/, /workflow/,
-      /repetitive task/, /manual process/, /connect apps/,
-      /save time/, /follow.?up process/, /business process/
-    ],
-    answer: () =>
-      'Workflow automation can connect everyday tasks and applications so fewer steps have to be done manually. Examples include capturing enquiries, sending reminders, updating records, organising follow-ups and moving information between tools. Cindy looks at the actual process before deciding whether automation is worthwhile.'
-  },
-
-  assistants: {
-    patterns: [
-      /digital assistant/, /ai assistant/, /chatbot/,
-      /customer assistant/, /virtual assistant/,
-      /automated assistant/, /answer customer questions/,
-      /customer support/
-    ],
-    answer: () =>
-      'Digital assistants can help answer common questions, guide customers, organise enquiries and support routine processes. The right setup depends on what the business needs. Skye is currently a rule-based website assistant demonstrating a customer-question experience. Cindy also has a separate AI Business Assistant Studio project.'
-  },
-
-  ai: {
-    patterns: [
-      /\bai\b/, /artificial intelligence/, /ai powered/,
-      /language model/, /generative ai/
-    ],
-    answer: () =>
-      'Cindy is exploring practical AI applications, including business assistants, customer support and AI-assisted workflows. Her portfolio includes an AI Business Assistant Studio and Zendesk customer-support assistant demonstrations. She focuses on useful applications rather than adding AI just for the sake of it.'
-  },
-
-  process: {
-    patterns: [
-      /how does it work/, /how do you work/,
-      /what is the process/, /how do i get started/,
-      /where do we start/, /what happens next/,
-      /steps involved/
-    ],
-    answer: () =>
-      'It is straightforward:\n\n' +
-      '1. Tell Cindy what you need or what is causing frustration.\n\n' +
-      '2. She asks questions to understand the problem and discusses a practical approach.\n\n' +
-      '3. You agree on the scope before work begins.\n\n' +
-      '4. The solution is built, tested and refined.\n\n' +
-      'The aim is to keep things understandable and avoid unnecessary complexity.'
-  },
-
-  pricing: {
-    patterns: [
-      /price/, /pricing/, /how much/, /cost/, /rates/,
-      /quote/, /quotation/, /estimate/, /budget/,
-      /affordable/, /payment/
-    ],
-    answer: () =>
-      'Pricing depends on the type of solution, the features involved and the amount of work required. Cindy does not publish fixed prices because projects can vary considerably. The best next step is to send her a short description of what you have in mind so she can assess the scope and discuss a quote.'
-  },
-
-  timeline: {
-    patterns: [
-      /how long/, /turnaround/, /delivery time/,
-      /when can it be ready/, /how quickly/, /deadline/,
-      /completion date/, /how soon/
-    ],
-    answer: () =>
-      'The time required depends on the size and complexity of the project. Cindy would need to understand what you need before giving you a realistic estimate. She does not promise a turnaround time without first assessing the work.'
-  },
-
-  existing: {
-    patterns: [
-      /already have a website/, /existing website/,
-      /existing system/, /already use/, /current system/,
-      /improve my website/, /improve our process/,
-      /fix my website/, /update my website/
-    ],
-    answer: () =>
-      'Possibly! A project does not always need to start from scratch. Cindy can discuss an existing website, tool or process and explore what could be improved. She would first need to understand the platform, the problem and the changes you want.'
-  },
-
-  smallBusiness: {
-    patterns: [
-      /small business/, /start.?up/, /startup/,
-      /sole proprietor/, /entrepreneur/, /new business/,
-      /local business/
-    ],
-    answer: () =>
-      'Small businesses are a good place for practical digital improvements. That might mean a simple website, a custom calculator, an enquiry tracker, a customer assistant or a workflow that saves time. Cindy aims to find a solution that makes sense for the business rather than introducing a complicated system it does not need.'
-  },
-
-  games: {
-    patterns: [
-      /game/, /gaming/, /interactive experience/,
-      /play something/, /entertainment/, /fun project/
-    ],
-    answer: () =>
-      'Games and interactive experiences are among Cindy’s favourite things to build! Her Heavy Vehicle Games portfolio includes GP Truck Aid Recovery Run, Heavy Metal Word Challenge and Workshop Snake.\n\nTry them here:\nhttps://cindy3885.github.io/Heavy-vehicle-games/'
-  },
-
-  contact: {
-    patterns: [
-      /contact/, /whatsapp/, /email address/, /phone number/,
-      /telephone/, /speak to cindy/, /talk to cindy/,
-      /get hold of/, /reach cindy/, /human/, /real person/
-    ],
-    answer: () =>
-      'Of course! You can contact Cindy directly:\n\n' +
-      'WhatsApp: ' + WHATSAPP + '\n' +
-      'Email: ' + EMAIL + '\n' +
-      'Phone: ' + PHONE + '\n\n' +
-      'She will be able to discuss your requirements with you.'
-  },
-
-  location: {
-    patterns: [
-      /where are you based/, /where is cindy based/,
-      /where is cindy located/, /which country/,
-      /south africa/, /centurion/, /remote/
-    ],
-    answer: () =>
-      'Cindy is based in Centurion, South Africa. She is open to remote projects and providing digital services remotely, so she can discuss suitable projects with people outside her immediate area too.'
-  },
-
-  portfolio: {
-    patterns: [
-      /portfolio/, /show me your work/, /see your work/,
-      /examples of your work/, /projects/,
-      /what have you built/, /what have you created/,
-      /live examples/, /demonstrations/
-    ],
-    answer: () =>
-      'Cindy’s portfolio includes business operations tools, CRM and enquiry-management demonstrations, websites, industry-specific tools, interactive games and AI-assisted projects.\n\n' +
-      'A few examples are MotionBase, OpsDesk, Lead Capture, VANTIQ CRM, FleetSafe Pro, Custom Industry Tools, Heavy Vehicle Games and AI Business Assistant Studio.\n\n' +
-      'You can explore the portfolio here:\n' + WEBSITE + '\n\n' +
-      'If you tell me what kind of solution interests you, I can recommend one or two relevant examples.'
-  },
-
-  thanks: {
-    patterns: [
-      /^(thanks|thank you|thank u|thx|cheers)\b/,
-      /that helps/, /very helpful/, /perfect thanks/, /great thanks/
-    ],
-    answer: () =>
-      'You’re very welcome! Happy to help. If another question pops into your head, just throw it my way. I’m always ready for another round of fetch!'
-  },
-
-  goodbye: {
-    patterns: [
-      /^(bye|goodbye|see you|talk later|got to go|have a good day|have a nice day)\b/
-    ],
-    answer: () =>
-      'Lovely chatting with you! Have a great day, and don’t forget to give your ideas some room to run. I’ll be right here if you need me. 🐾'
-  }
-};
-
-
-/* -------------------- FOLLOW-UP HANDLING -------------------- */
-
-function isFollowUp(text) {
-  return matches(text, [
-    /^tell me more/,
-    /^more about/,
-    /^can you explain/,
-    /^explain that/,
-    /^what about/,
-    /^how about/,
-    /^and what/,
-    /^and how/,
-    /^why is that/,
-    /^what does that mean/,
-    /^give me an example/,
-    /^any examples/,
-    /^which ones/,
-    /^which projects/,
-    /^is that available/,
-    /^can she do that/,
-    /^can you do that/,
-    /^does she offer that/,
-    /^do you offer that/,
-    /^how does that work/,
-    /^what else/,
-    /^show me another/,
-    /^another example/,
-    /^more examples/
-  ]);
-}
-
-function followUpAnswer(text) {
-  if (containsAny(text, [
-    'another example', 'more examples', 'show me another',
-    'what else', 'other projects'
-  ])) {
-    return showMoreProjects();
-  }
-
-  if (containsAny(text, ['price', 'cost', 'quote', 'budget'])) {
-    return knowledge.pricing.answer();
-  }
-
-  if (containsAny(text, ['contact', 'speak to her', 'talk to her', 'human'])) {
-    return knowledge.contact.answer();
-  }
-
-  if (containsAny(text, ['remote', 'location', 'where'])) {
-    return knowledge.location.answer();
-  }
-
-  if (lastTopic === 'projects' && lastRecommendedProjects.length) {
-    return showMoreProjects();
-  }
-
-  return lastAnswer
-    ? 'Certainly! ' + lastAnswer
-    : 'Tell me a little more about what you would like to know.';
-}
-
-
-/* -------------------- TONE AND URGENCY -------------------- */
-
-function detectTone(text) {
-  if (matches(text, [
-    /you are useless/,
-    /stupid/,
-    /idiot/,
-    /shut up/,
-    /what a waste/,
-    /you dont know anything/,
-    /this is ridiculous/,
-    /terrible service/
-  ])) return 'hostile';
-
-  if (matches(text, [
-    /frustrated/, /annoyed/, /confused/,
-    /not working/, /doesnt work/, /does not work/,
-    /this is difficult/, /i dont understand/,
-    /i am stuck/, /im stuck/, /unhappy/
-  ])) return 'frustrated';
-
-  if (matches(text, [
-    /please help urgently/, /urgent/, /as soon as possible/,
-    /emergency/, /right away/, /immediately/
-  ])) return 'urgent';
-
-  return 'neutral';
-}
-
-function toneResponse(tone) {
-  if (tone === 'hostile') {
-    return 'I’m here to help, so let’s keep things respectful. I may be a dog, but I still deserve good manners! What information are you looking for?';
-  }
-
-  if (tone === 'frustrated') {
-    return 'I’m sorry this is frustrating. Let’s take it one step at a time. Tell me which part you’re having trouble with, and I’ll try to point you in the right direction.';
-  }
-
-  if (tone === 'urgent') {
-    return 'I’ll do my best to help you find the right next step. I can provide general information, but Cindy will need to assess anything that requires urgent project support. You can reach her directly on WhatsApp: ' + WHATSAPP;
-  }
-
-  return null;
-}
-
-
-/* -------------------- LEAD QUALIFICATION -------------------- */
-
-function isPositiveInterest(text) {
-  return matches(text, [
-    /\byes\b/, /sounds good/, /interested/,
-    /similar/, /something like that/,
-    /i would like/, /lets discuss/, /let us discuss/,
-    /i need/, /we need/, /can we/
-  ]);
-}
-
-function isLeadIntent(text) {
-  return matches(text, [
-    /i need a website/,
-    /we need a website/,
-    /i want a website/,
-    /build me a website/,
-    /i need an app/,
-    /i need software/,
-    /i need a system/,
-    /i need a tool/,
-    /i need automation/,
-    /help my business/,
-    /looking for someone to build/,
-    /looking for a developer/,
-    /can cindy build/,
-    /can she create/,
-    /i have an idea for/,
-    /i want to create/,
-    /i need help with/
-  ]);
-}
-
-function startLeadConversation() {
-  leadStage = 'business';
-
-  leadDetails = {
-    business: '',
-    requirement: '',
-    outcome: ''
+    DEBUG: false
   };
 
-  return 'That sounds interesting! I can help Cindy understand the enquiry. First, what is the name of your business, or what type of business is it?';
-}
 
-function handleLeadAnswer(text) {
-  if (!leadStage) return null;
+  /* ==========================================================
+     2. BUSINESS KNOWLEDGE
+     ========================================================== */
 
-  if (matches(text, [/cancel/, /stop asking/, /not now/, /forget it/])) {
-    leadStage = null;
-    return 'No problem at all. You can ask me questions about the services or projects instead. If you would like to contact Cindy later, here is her WhatsApp link: ' + WHATSAPP;
-  }
+  const BUSINESS = {
 
-  if (leadStage === 'business') {
-    leadDetails.business = text;
-    leadStage = 'requirement';
+    owner: "Cindy Swigelaar",
 
-    return 'Thanks! What would you like Cindy to help you with? For example, a website, custom tool, business system, workflow automation or digital assistant.';
-  }
+    title:
+      "Independent Business Operations & Digital Solutions Provider",
 
-  if (leadStage === 'requirement') {
-    leadDetails.requirement = text;
-    leadStage = 'outcome';
+    location: "Centurion, South Africa",
 
-    return 'Got it. What would you most like the solution to achieve or improve for your business?';
-  }
+    remoteProjects: true,
 
-  if (leadStage === 'outcome') {
-    leadDetails.outcome = text;
-    leadStage = null;
+    positioning:
+      "Helping businesses find better ways to work.",
 
-    const summary =
-      'Hello Cindy, I would like to discuss a project.\n\n' +
-      'Business: ' + leadDetails.business + '\n' +
-      'Requirement: ' + leadDetails.requirement + '\n' +
-      'Desired outcome: ' + leadDetails.outcome;
+    services: {
 
-    const whatsappUrl =
-      'https://wa.me/' + WHATSAPP_NUMBER +
-      '?text=' + encodeURIComponent(summary);
+      website: {
+        name: "Websites and Online Presence",
 
-    return 'Thank you! That gives Cindy a useful starting point.\n\n' +
-      'You can send her the enquiry summary on WhatsApp using this link:\n' +
-      whatsappUrl +
-      '\n\nNothing has been sent automatically. The link opens WhatsApp so you can review and send the message yourself.';
-  }
+        description:
+          "Mobile-friendly business websites, landing pages and online experiences.",
 
-  return null;
-}
+        questions: [
+          {
+            key: "website_type",
+            question:
+              "What kind of website are you looking for? For example, a simple business website, a service-based website, an online store or something more interactive?"
+          },
+          {
+            key: "website_business",
+            question:
+              "Is this for a new business or an existing business that needs a better online presence?"
+          },
+          {
+            key: "website_features",
+            question:
+              "What would you like visitors to be able to do? For example, send enquiries, book appointments, purchase products, make payments or create accounts?"
+          },
+          {
+            key: "website_content",
+            question:
+              "Do you already have your business information, images and website content, or would you need help organising those?"
+          },
+          {
+            key: "website_domain",
+            question:
+              "Do you already own a domain name, or would you need help getting one?"
+          },
+          {
+            key: "website_timing",
+            question:
+              "Do you have a particular timeframe in mind for getting the website up and running?"
+          }
+        ]
+      },
+
+      automation: {
+        name: "Workflow and Business Automation",
+
+        description:
+          "Connecting business processes and applications to reduce repetitive work.",
+
+        questions: [
+          {
+            key: "automation_process",
+            question:
+              "Which part of your business would you like to automate? For example, customer enquiries, follow-ups, appointments, administration or internal tasks?"
+          },
+          {
+            key: "automation_current",
+            question:
+              "How are you currently handling that process? Are you using spreadsheets, email, WhatsApp or existing business software?"
+          },
+          {
+            key: "automation_apps",
+            question:
+              "Are there particular applications you would like the automation to connect?"
+          },
+          {
+            key: "automation_goal",
+            question:
+              "What would make the biggest difference: saving time, reducing mistakes, improving communication or having better visibility of what's happening?"
+          },
+          {
+            key: "automation_human",
+            question:
+              "Should the system handle routine tasks automatically, or should it ask someone for approval before taking certain actions?"
+          }
+        ]
+      },
+
+      crm: {
+        name: "CRM and Customer Experience",
+
+        description:
+          "Customer information, enquiry management, follow-ups and customer communication.",
+
+        questions: [
+          {
+            key: "crm_problem",
+            question:
+              "What is the biggest challenge with managing customers at the moment? Is it keeping track of enquiries, following up, organising information or something else?"
+          },
+          {
+            key: "crm_users",
+            question:
+              "Will the system be used by just you, or by several people in your business?"
+          },
+          {
+            key: "crm_features",
+            question:
+              "Would you need enquiry tracking, customer records, reminders, quotations, sales tracking or all of these?"
+          },
+          {
+            key: "crm_channels",
+            question:
+              "Where do most of your enquiries currently come from: WhatsApp, your website, email, social media or telephone?"
+          },
+          {
+            key: "crm_automation",
+            question:
+              "Would you also like automatic follow-up reminders and customer notifications?"
+          }
+        ]
+      },
+
+      tool: {
+        name: "Custom Business Tools",
+
+        description:
+          "Custom calculators, trackers, dashboards, forms and lightweight business applications.",
+
+        questions: [
+          {
+            key: "tool_purpose",
+            question:
+              "What problem should the tool solve? What would you like to calculate, record, monitor or manage?"
+          },
+          {
+            key: "tool_users",
+            question:
+              "Who would be using it? Just yourself, your employees or your customers as well?"
+          },
+          {
+            key: "tool_data",
+            question:
+              "What information would the tool need to collect or process?"
+          },
+          {
+            key: "tool_reports",
+            question:
+              "Would you need reports, dashboards, charts or the ability to export information?"
+          },
+          {
+            key: "tool_access",
+            question:
+              "Would it need individual user accounts and saved information, or would a simpler standalone tool be sufficient?"
+          }
+        ]
+      },
+
+      ai: {
+        name: "AI Assistants and Agents",
+
+        description:
+          "AI-powered assistants that understand requests and support business processes.",
+
+        questions: [
+          {
+            key: "ai_purpose",
+            question:
+              "What would you like the AI assistant to do? For example, answer customer questions, manage enquiries, help employees or support your business operations?"
+          },
+          {
+            key: "ai_users",
+            question:
+              "Would the assistant be interacting with your customers, your employees or just yourself?"
+          },
+          {
+            key: "ai_knowledge",
+            question:
+              "Would it need to understand your business information, services, products, policies or internal documents?"
+          },
+          {
+            key: "ai_actions",
+            question:
+              "Should it only provide information, or should it also be able to perform actions such as recording enquiries, sending notifications and updating systems?"
+          },
+          {
+            key: "ai_approval",
+            question:
+              "Would you want human approval before the assistant performs important actions?"
+          }
+        ]
+      },
+
+      operations: {
+        name: "Digital Operations Support",
+
+        description:
+          "Practical improvements to everyday business processes and operations.",
+
+        questions: [
+          {
+            key: "operations_problem",
+            question:
+              "What is currently making your business operations difficult or inefficient?"
+          },
+          {
+            key: "operations_process",
+            question:
+              "Is this mainly an administration problem, a customer management issue, a communication problem or something else?"
+          },
+          {
+            key: "operations_goal",
+            question:
+              "What would an improved process look like for you?"
+          },
+          {
+            key: "operations_tools",
+            question:
+              "What software or systems are you currently using to run the business?"
+          }
+        ]
+      }
+    },
+
+    pricing:
+      "Project costs depend on scope, functionality, integrations, content, complexity and support requirements. Cindy provides quotations based on actual requirements. Never invent prices or guarantees.",
+
+    portfolio:
+      "Portfolio projects demonstrate capabilities. They are not automatically commercial products or fixed-price packages."
+  };
 
 
-/* -------------------- INTENT MATCHING -------------------- */
+  /* ==========================================================
+     3. CONVERSATION STATE
+     ========================================================== */
 
-function findTopic(text) {
-  const priority = [
-    'contact',
-    'pricing',
-    'timeline',
-    'portfolio',
-    'games',
-    'software',
-    'tools',
-    'websites',
-    'automation',
-    'assistants',
-    'ai',
-    'services',
-    'process',
-    'existing',
-    'smallBusiness',
-    'location',
-    'thanks',
-    'goodbye'
-  ];
+  const state = {
 
-  for (const key of priority) {
-    const item = knowledge[key];
+    history: [],
 
-    if (item && matches(text, item.patterns)) {
-      return key;
+    busy: false,
+
+    sessionId:
+      "skye-" +
+      Date.now().toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2, 8),
+
+    intent: "general",
+
+    topic: "",
+
+    sentiment: "neutral",
+
+    questionIndex: {},
+
+    luckyDipOffered: false,
+
+    conversationEnded: false,
+
+    lead: {
+
+      name: "",
+
+      business: "",
+
+      service: "",
+
+      requirements: {},
+
+      budget: "",
+
+      timeframe: "",
+
+      readyForQuote: false
+
+    },
+
+    aiAvailable: false
+  };
+
+
+  /* ==========================================================
+     4. WEBSITE ELEMENTS
+     ========================================================== */
+
+  const $ = id => document.getElementById(id);
+
+  const elements = {
+
+    nav: $("nav"),
+
+    menu: $("menu"),
+
+    year: $("year"),
+
+    chat: $("chat"),
+
+    messages: $("messages"),
+
+    input: $("chatInput"),
+
+    launcher: $("launcher"),
+
+    open: $("openChat"),
+
+    close: $("close"),
+
+    form: $("chatForm"),
+
+    fetchBall: $("fetchBall")
+
+  };
+
+
+  /* ==========================================================
+     5. UTILITIES
+     ========================================================== */
+
+  function log(...args) {
+
+    if (CONFIG.DEBUG) {
+
+      console.log("[SKYE]", ...args);
+
     }
+
   }
 
-  return null;
-}
 
+  function normalise(value) {
 
-/* -------------------- PROJECT QUESTION DETECTION -------------------- */
+    return String(value || "")
 
-function isProjectRequest(text) {
-  return matches(text, [
-    /show me a project/,
-    /show me an example/,
-    /show me examples/,
-    /do you have an example/,
-    /any examples/,
-    /have you built/,
-    /have you made/,
-    /portfolio example/,
-    /similar project/,
-    /something similar/,
-    /show me your work/
-  ]);
-}
+      .toLowerCase()
 
+      .replace(/[’']/g, "'")
 
-/* =========================================================
-   MAIN RESPONSE ENGINE
-   ========================================================= */
+      .replace(/[^\p{L}\p{N}\s@.+-]/gu, " ")
 
-function getAnswer(originalText) {
-  const text = normalise(originalText);
+      .replace(/\s+/g, " ")
 
-  if (!text) {
-    return 'I didn’t catch that. Could you try asking another way?';
+      .trim();
+
   }
 
-  // A greeting can include a real question.
-  if (matches(text, [
-    /^(hi|hello|hey|hiya|howzit|good morning|good afternoon|good evening|morning|afternoon|evening)\b$/
-  ])) {
-    lastTopic = 'greeting';
 
-    lastAnswer =
-      'Hello! Lovely to meet you! I’m Skye, Cindy’s four-legged supervisor. I’m always happy to meet new people, especially if they bring interesting questions. What can I help you with?';
+  // Render safe clickable links without using unsafe HTML.
 
-    return lastAnswer;
-  }
+  function addMessage(text, type) {
 
-  // Skye's own profile.
-  const skye = skyeAnswer(text);
+    if (!elements.messages) return;
 
-  if (skye) {
-    lastTopic = 'skye';
-    lastAnswer = skye;
-    return skye;
-  }
+    const node = document.createElement("p");
 
-  // Cindy's approved public profile and privacy responses.
-  const cindy = aboutCindyAnswer(text);
+    node.className = type;
 
-  if (cindy) {
-    lastTopic = 'aboutCindy';
-    lastAnswer = cindy;
-    return cindy;
-  }
+    const content = String(text || "");
 
-  // Handle tone before lead answers or topic matching.
-  const tone = detectTone(text);
+    const linkPattern =
+      /(mailto:[^\s]+|https?:\/\/[^\s]+)/gi;
 
-  if (tone === 'hostile' || tone === 'frustrated') {
-    return toneResponse(tone);
-  }
+    let lastIndex = 0;
 
-  // If a lead conversation is underway, continue it.
-  if (leadStage) {
-    const leadAnswer = handleLeadAnswer(originalText);
-    if (leadAnswer) return leadAnswer;
-  }
+    let match;
 
-  // Requests for more project examples.
-  if (matches(text, [
-    /another example/,
-    /more examples/,
-    /show me another/,
-    /other projects/
-  ])) {
-    lastTopic = 'projects';
-    lastAnswer = showMoreProjects();
-    return lastAnswer;
-  }
+    while ((match = linkPattern.exec(content)) !== null) {
 
-  // Recommend relevant examples before asking for project details.
-  const recommendations = recommendProjects(text);
+      if (match.index > lastIndex) {
 
-  if (recommendations) {
-    lastTopic = 'projects';
-    lastAnswer = recommendations;
-    return recommendations;
-  }
+        node.appendChild(
+          document.createTextNode(
+            content.slice(lastIndex, match.index)
+          )
+        );
 
-  // Direct project catalogue request.
-  if (isProjectRequest(text)) {
-    lastTopic = 'portfolio';
-    lastAnswer = knowledge.portfolio.answer();
-    return lastAnswer;
-  }
+      }
 
-  // Follow-up questions.
-  if (isFollowUp(text) && lastTopic) {
-    const response = followUpAnswer(text);
+      const link = document.createElement("a");
 
-    if (response) {
-      lastAnswer = response;
-      return response;
+      link.href = match[0];
+
+      if (match[0].startsWith("mailto:")) {
+
+        link.textContent = "Open your prepared email";
+
+      } else {
+
+        link.textContent = match[0];
+
+        link.target = "_blank";
+
+        link.rel = "noopener noreferrer";
+
+      }
+
+      node.appendChild(link);
+
+      lastIndex = linkPattern.lastIndex;
+
     }
+
+    if (lastIndex < content.length) {
+
+      node.appendChild(
+        document.createTextNode(
+          content.slice(lastIndex)
+        )
+      );
+
+    }
+
+    elements.messages.appendChild(node);
+
+    elements.messages.scrollTop =
+      elements.messages.scrollHeight;
+
   }
 
-  // General business topics.
-  const topic = findTopic(text);
 
-  if (topic) {
-    lastTopic = topic;
-    lastAnswer = knowledge[topic].answer();
-    return lastAnswer;
+  function showTyping() {
+
+    if (!elements.messages) return null;
+
+    const node = document.createElement("p");
+
+    node.className = "bot";
+
+    node.textContent = "Skye is thinking...";
+
+    elements.messages.appendChild(node);
+
+    elements.messages.scrollTop =
+      elements.messages.scrollHeight;
+
+    return node;
+
   }
 
-  // Lead intent: start qualification only after a useful response
-  // or when the visitor clearly asks to discuss a project.
-  if (isLeadIntent(text)) {
-    return startLeadConversation();
-  }
 
-  if (tone === 'urgent') {
-    return toneResponse(tone);
-  }
+  function remember(role, content) {
 
-  return 'That’s an interesting question! I don’t have enough information to give you a reliable answer, and I don’t want to make something up. Cindy can help you directly on WhatsApp: ' + WHATSAPP;
-}
+    state.history.push({
 
+      role,
 
-/* -------------------- MESSAGE QUEUE -------------------- */
+      content
 
-/*
-  Every visitor message is accepted.
-  A new message will not be silently dropped while Skye is
-  preparing a previous reply.
-*/
-
-function send(text) {
-  text = String(text || '').trim();
-
-  if (!text) return;
-
-  addMessage(text, 'user');
-
-  if (input) input.value = '';
-
-  lastQuestion = text;
-
-  playFetch();
-
-  conversationQueue = conversationQueue.then(() => {
-    return new Promise(resolve => {
-      const answer = getAnswer(text);
-
-      setTimeout(() => {
-        addMessage(answer, 'bot');
-        resolve();
-      }, 700);
     });
-  });
+
+    if (state.history.length > CONFIG.MAX_HISTORY) {
+
+      state.history =
+        state.history.slice(-CONFIG.MAX_HISTORY);
+
+    }
+
+  }
+
+
+  function contains(text, words) {
+
+    return words.some(word => text.includes(word));
+
+  }
+
+
+  function playAnimation() {
+
+    const ball = elements.fetchBall;
+
+    if (!ball) return;
+
+    ball.classList.remove("fetching");
+
+    void ball.offsetWidth;
+
+    ball.classList.add("fetching");
+
+  }
+
+
+  /* ==========================================================
+     6. SKYE'S FAREWELL
+     ========================================================== */
+
+  function handleFarewellMessage(message) {
+
+    const text = normalise(message);
+
+    const farewellPatterns = [
+
+      /^(bye|goodbye|good bye|bye bye|byebye)$/,
+
+      /^(bye|goodbye|good bye|bye bye)\s+(for now|skye|everyone)$/,
+
+      /^(see you|see ya|catch you later|talk to you later)$/,
+
+      /^(that's all|that is all|thats all|i'm done|im done)$/,
+
+      /^(i have to go|got to go|gotta go|need to go|have to run)$/,
+
+      /^(thanks for playing|thank you for playing|thanks for chatting|thank you for chatting)$/,
+
+      /^(thanks|thank you)\s+(bye|goodbye|see you)$/,
+
+      /^(okay bye|ok bye|alright bye|cool bye)$/
+
+    ];
+
+    const isFarewell = farewellPatterns.some(pattern =>
+      pattern.test(text)
+    );
+
+    if (!isFarewell) return null;
+
+    // End the active giveaway invitation so a farewell
+    // cannot accidentally be interpreted as an entry.
+
+    state.luckyDipOffered = false;
+
+    state.conversationEnded = true;
+
+    return "Thanks for playing with me! 🐾 Thanks for stopping by. Bye for now!";
+
+  }
+
+
+  /* ==========================================================
+     7. SKYE'S LUCKY DIP
+     ========================================================== */
+
+  function createLuckyDipOffer() {
+
+    state.luckyDipOffered = true;
+
+    return (
+
+      "\n\n🐾 SKYE'S LUCKY DIP\n\n" +
+
+      "Fancy trying your luck at winning a little something made just for your business?\n\n" +
+
+      "Cindy is giving visitors the chance to be selected for ONE complimentary prize:\n\n" +
+
+      "🌐 A small business website\n" +
+
+      "🎮 A simple interactive game\n\n" +
+
+      "This is a limited-scope giveaway. It does not include a full software application, custom business system, e-commerce platform or a large development project. The exact features and scope will be agreed with the selected winner before work begins.\n\n" +
+
+      "Would you like to try your luck? Just say yes and I'll fetch the entry details. 🐾"
+
+    );
+
+  }
+
+
+  function createLuckyDipEntry() {
+
+    state.luckyDipOffered = false;
+
+    const subject = "SKYE'S LUCKY DIP";
+
+    const body =
+
+      "Hi Cindy,\n\n" +
+
+      "I'd love to enter Skye's Lucky Dip!\n\n" +
+
+      "My name: \n" +
+
+      "My business (if applicable): \n" +
+
+      "My preferred prize: Small website / Interactive game\n" +
+
+      "A little about what I'd use it for: \n\n" +
+
+      "Thanks!";
+
+    const mailto =
+
+      "mailto:" +
+
+      CONFIG.EMAIL +
+
+      "?subject=" +
+
+      encodeURIComponent(subject) +
+
+      "&body=" +
+
+      encodeURIComponent(body);
+
+    return (
+
+      "Brilliant! 🐾 You're officially ready to enter Skye's Lucky Dip.\n\n" +
+
+      "To enter, send Cindy an email with this subject line:\n" +
+
+      "SKYE'S LUCKY DIP\n\n" +
+
+      "I've prepared an email for you:\n" +
+
+      mailto +
+
+      "\n\nTell Cindy whether you would prefer a small website or a simple interactive game, and briefly explain what you have in mind.\n\n" +
+
+      "Your email is your entry. It will only be sent when you press Send in your email app.\n\n" +
+
+      "Cindy will review the entries and confirm the selected winner and the agreed project scope directly. The giveaway does not include a full software application, custom business system or large development project.\n\n" +
+
+      "Good luck! I'll keep my paws crossed. 🐾"
+
+    );
+
+  }
+
+
+  function handleLuckyDipMessage(message) {
+
+    const text = normalise(message);
+
+    const positiveAnswer =
+
+      /^(yes|yeah|yep|yup|sure|absolutely|definitely|of course|okay|ok|i'm in|im in|count me in|why not|lets do it|let's do it|sounds good|i would|i'd love to|please|yes please)\b/.test(text) ||
+
+      /\b(yes please|count me in|i want to enter|i'd like to enter|i want to try|i'll enter|i would like to enter|let me enter)\b/.test(text);
+
+    const negativeAnswer =
+
+      /^(no|no thanks|no thank you|not now|maybe later|not interested|i'll pass|ill pass|pass)\b/.test(text);
+
+    const giveawayRequest =
+
+      /\b(lucky dip|giveaway|competition|free website|free business website|free interactive game|win a website|win a game|win a website or game|free website or game)\b/.test(text);
+
+    if (state.luckyDipOffered) {
+
+      if (positiveAnswer) {
+
+        return createLuckyDipEntry();
+
+      }
+
+      if (negativeAnswer) {
+
+        state.luckyDipOffered = false;
+
+        return "No problem at all! 🐾 The Lucky Dip will still be here if you change your mind. Is there anything else I can help you with?";
+
+      }
+
+    }
+
+    if (giveawayRequest) {
+
+      return (
+
+        "You found it! 🐾 Cindy is offering visitors the chance to be selected for one complimentary prize: either a small business website or a simple interactive game.\n\n" +
+
+        "It's a limited-scope giveaway, not a full software application, custom business system or e-commerce platform. The exact scope will be agreed with the selected winner.\n\n" +
+
+        createLuckyDipOffer()
+
+      );
+
+    }
+
+    return null;
+
+  }
+
+
+  function addLuckyDipToRelevantReply(reply, intent) {
+
+    if (!["website", "game", "about"].includes(intent)) {
+
+      return reply;
+
+    }
+
+    if (/skye's lucky dip|skye’s lucky dip/i.test(reply)) {
+
+      state.luckyDipOffered = true;
+
+      return reply;
+
+    }
+
+    return reply + createLuckyDipOffer();
+
+  }
+
+
+  /* ==========================================================
+     8. CONTACT SECTION
+     ========================================================== */
+
+  function addContactSection() {
+
+    if ($("skye-contact")) return;
+
+    const footer =
+      document.querySelector("footer") ||
+      document.querySelector(".footer");
+
+    const section = document.createElement("section");
+
+    section.id = "skye-contact";
+
+    section.innerHTML = `
+
+      <div class="skye-contact-inner">
+
+        <h3>Let's Connect</h3>
+
+        <p>
+          Have a project in mind?
+          Let's discuss how we can help
+          your business work better.
+        </p>
+
+        <div class="skye-contact-links">
+
+          <a href="mailto:${CONFIG.EMAIL}">
+            <strong>Email</strong>
+            ${CONFIG.EMAIL}
+          </a>
+
+          <a href="tel:${CONFIG.PHONE_LINK}">
+            <strong>Telephone</strong>
+            ${CONFIG.PHONE}
+          </a>
+
+          <a href="${CONFIG.WHATSAPP}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>WhatsApp</strong>
+            Business enquiries
+          </a>
+
+          <a href="${CONFIG.GITHUB}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>GitHub</strong>
+            My profile
+          </a>
+
+          <a href="${CONFIG.PROJECTS}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>View Projects</strong>
+            Explore my portfolio
+          </a>
+
+        </div>
+
+        <p>
+          Centurion, South Africa · Remote projects welcome
+        </p>
+
+      </div>
+
+    `;
+
+    const style = document.createElement("style");
+
+    style.id = "skye-contact-style";
+
+    style.textContent = `
+
+      #skye-contact {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 30px 20px;
+        margin-top: 25px;
+        border-top: 1px solid rgba(128,128,128,.3);
+        font: inherit;
+      }
+
+      #skye-contact .skye-contact-inner {
+        max-width: 1050px;
+        margin: auto;
+      }
+
+      #skye-contact h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+
+      #skye-contact p {
+        line-height: 1.6;
+      }
+
+      #skye-contact .skye-contact-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px 28px;
+        margin: 22px 0;
+      }
+
+      #skye-contact a {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        color: inherit;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+
+      #skye-contact a:hover {
+        text-decoration: underline;
+      }
+
+      @media(max-width:600px) {
+        #skye-contact .skye-contact-links {
+          flex-direction: column;
+        }
+      }
+
+    `;
+
+    document.head.appendChild(style);
+
+    if (footer) {
+
+      footer.appendChild(section);
+
+    } else {
+
+      document.body.appendChild(section);
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     9. NAVIGATION
+     ========================================================== */
+
+  function initialiseNavigation() {
+
+    if (elements.menu && elements.nav) {
+
+      elements.menu.addEventListener("click", () => {
+
+        elements.nav.classList.toggle("open");
+
+      });
+
+      elements.nav.querySelectorAll("a").forEach(link => {
+
+        link.addEventListener("click", () => {
+
+          elements.nav.classList.remove("open");
+
+        });
+
+      });
+
+    }
+
+    if (elements.year) {
+
+      elements.year.textContent =
+        new Date().getFullYear();
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     10. SENTIMENT ANALYSIS
+     ========================================================== */
+
+  function detectSentiment(message) {
+
+    const text = normalise(message);
+
+    if (
+      /\b(urgent|emergency|asap|immediately|critical)\b/.test(text)
+    ) {
+      return "urgent";
+    }
+
+    if (
+      /\b(fuck you|fuck off|you are stupid|idiot|moron|bitch)\b/.test(text)
+    ) {
+      return "abusive";
+    }
+
+    if (
+      /\b(furious|angry|disgusted|unacceptable|pissed off)\b/.test(text)
+    ) {
+      return "angry";
+    }
+
+    if (
+      /\b(frustrated|annoyed|irritated|disappointed|wrong answer|not what i asked|useless|confused)\b/.test(text)
+    ) {
+      return "frustrated";
+    }
+
+    if (
+      /\b(thank you|thanks|brilliant|excellent|perfect|great|love it)\b/.test(text)
+    ) {
+      return "positive";
+    }
+
+    return "neutral";
+
+  }
+
+
+  /* ==========================================================
+     11. INTENT DETECTION
+     ========================================================== */
+
+  function detectIntent(message) {
+
+    const text = normalise(message);
+
+    // Farewell detection takes priority over other intents.
+
+    if (
+      /^(bye|goodbye|good bye|bye bye|see you|see ya|catch you later|talk to you later|that's all|that is all|thats all|i'm done|im done|i have to go|got to go|gotta go|need to go|have to run|thanks for playing|thank you for playing|thanks for chatting|thank you for chatting|okay bye|ok bye|alright bye|cool bye)$/.test(text)
+    ) {
+
+      return "farewell";
+
+    }
+
+    // Pricing always takes priority.
+
+    if (
+      /\b(price|pricing|cost|costs|how much|quotation|quote|budget|afford|expensive|cheap|fees|rates)\b/.test(text)
+    ) {
+
+      return "pricing";
+
+    }
+
+    if (
+      /\b(fuck you|fuck off|useless|ridiculous|unacceptable|wrong answer|not what i asked|disappointed|complaint)\b/.test(text)
+    ) {
+
+      return "complaint";
+
+    }
+
+    if (
+      /^(hi|hello|hey|howzit|good morning|good afternoon|good evening|morning)\b/.test(text)
+    ) {
+
+      return "greeting";
+
+    }
+
+    if (
+      /\b(lucky dip|giveaway|competition|free website|free interactive game|win a website|win a game)\b/.test(text)
+    ) {
+
+      return "giveaway";
+
+    }
+
+    if (
+      /\b(simple interactive game|interactive game|business game|browser game|mini game|mini-game|games)\b/.test(text)
+    ) {
+
+      return "game";
+
+    }
+
+    if (
+      /\b(portfolio|show me examples|view projects|see your work|previous projects|what have you built)\b/.test(text)
+    ) {
+
+      return "portfolio";
+
+    }
+
+    if (
+      /\b(contact|whatsapp|phone number|email address|speak to cindy|talk to cindy|human|real person)\b/.test(text)
+    ) {
+
+      return "contact";
+
+    }
+
+    if (
+      /\b(website|web site|webpage|web page|landing page|online store|ecommerce|e-commerce)\b/.test(text)
+    ) {
+
+      return "website";
+
+    }
+
+    if (
+      /\b(automation|workflow|integrations|zapier|activepieces|make.com|automate)\b/.test(text)
+    ) {
+
+      return "automation";
+
+    }
+
+    if (
+      /\b(crm|customer management|lead capture|customer enquiries|follow ups)\b/.test(text)
+    ) {
+
+      return "crm";
+
+    }
+
+    if (
+      /\b(calculator|tracker|dashboard|custom tool|business tool|spreadsheet|register|web app)\b/.test(text)
+    ) {
+
+      return "tool";
+
+    }
+
+    if (
+      /\b(ai assistant|chatbot|chat bot|ai agent|virtual assistant)\b/.test(text)
+    ) {
+
+      return "ai";
+
+    }
+
+    if (
+      /\b(business operations|process improvement|digital operations|business efficiency)\b/.test(text)
+    ) {
+
+      return "operations";
+
+    }
+
+    if (
+      /\b(who is cindy|about cindy|what does cindy do|what services)\b/.test(text)
+    ) {
+
+      return "about";
+
+    }
+
+    if (
+      /^(and|what about|how about|that one|it|this|there|why|when|where|can it|does it|will it|is it|how long)\b/.test(text)
+    ) {
+
+      return state.intent;
+
+    }
+
+    return "general";
+
+  }
+
+
+  /* ==========================================================
+     12. IDENTIFY THE SERVICE
+     ========================================================== */
+
+  function identifyService(intent, message) {
+
+    const text = normalise(message);
+
+    if (intent === "website") return "website";
+
+    if (intent === "automation") return "automation";
+
+    if (intent === "crm") return "crm";
+
+    if (intent === "tool") return "tool";
+
+    if (intent === "ai") return "ai";
+
+    if (intent === "operations") return "operations";
+
+    if (intent === "pricing") {
+
+      if (/\bwebsite|web site|webpage|web page|online store|ecommerce\b/.test(text)) {
+        return "website";
+      }
+
+      if (/\bautomation|workflow|integrations|crm\b/.test(text)) {
+        return "automation";
+      }
+
+      if (/\bcrm|customer management\b/.test(text)) {
+        return "crm";
+      }
+
+      if (/\bcalculator|tracker|dashboard|custom tool|web app\b/.test(text)) {
+        return "tool";
+      }
+
+      if (/\bchatbot|ai assistant|ai agent\b/.test(text)) {
+        return "ai";
+      }
+
+      return state.lead.service || "";
+    }
+
+    return state.lead.service || "";
+
+  }
+
+
+  /* ==========================================================
+     13. CAPTURE VISITOR REQUIREMENTS
+     ========================================================== */
+
+  function captureRequirements(message, service) {
+
+    const text = normalise(message);
+
+    if (!service) return;
+
+    state.lead.service = service;
+
+    const requirements = state.lead.requirements;
+
+    // Capture business name when volunteered.
+
+    const businessMatch = message.match(
+      /(?:my business is|business called|company is)\s+([A-Za-z0-9 &'-]+)/i
+    );
+
+    if (businessMatch) {
+
+      state.lead.business =
+        businessMatch[1].trim();
+
+    }
+
+    // Website discovery.
+
+    if (service === "website") {
+
+      if (/\b(online store|ecommerce|e-commerce|sell products|shop online)\b/.test(text)) {
+
+        requirements.website_type = "Online store";
+
+      } else if (/\b(booking|appointments|reservations)\b/.test(text)) {
+
+        requirements.website_features = "Online booking";
+
+      } else if (/\b(landing page|one page)\b/.test(text)) {
+
+        requirements.website_type = "Landing page";
+
+      } else if (/\b(business website|company website|service website)\b/.test(text)) {
+
+        requirements.website_type = "Business/service website";
+
+      }
+
+      if (/\b(new business|starting a business|start up|startup)\b/.test(text)) {
+
+        requirements.website_business = "New business";
+
+      } else if (/\b(existing business|already have a business)\b/.test(text)) {
+
+        requirements.website_business = "Existing business";
+
+      }
+
+      if (/\b(payment|checkout|pay online)\b/.test(text)) {
+
+        requirements.website_features =
+          (requirements.website_features || "") + " Online payments";
+
+      }
+
+      if (/\b(domain|hosting)\b/.test(text)) {
+
+        requirements.website_domain = "Domain/hosting discussed";
+
+      }
+
+    }
+
+    // Automation discovery.
+
+    if (service === "automation") {
+
+      if (/\b(enquir|lead capture)\b/.test(text)) {
+
+        requirements.automation_process = "Enquiry management";
+
+      }
+
+      if (/\b(follow.?up|reminder)\b/.test(text)) {
+
+        requirements.automation_process = "Follow-ups and reminders";
+
+      }
+
+      if (/\b(invoice|payment|supplier)\b/.test(text)) {
+
+        requirements.automation_process = "Payments or supplier administration";
+
+      }
+
+      if (/\b(whatsapp|email|google sheets|excel|crm)\b/.test(text)) {
+
+        requirements.automation_apps = message;
+
+      }
+
+    }
+
+    // CRM discovery.
+
+    if (service === "crm") {
+
+      if (/\b(enquir|lead)\b/.test(text)) {
+
+        requirements.crm_features = "Enquiry and lead management";
+
+      }
+
+      if (/\b(follow.?up|reminder)\b/.test(text)) {
+
+        requirements.crm_automation = "Follow-up reminders";
+
+      }
+
+    }
+
+    // Custom tool discovery.
+
+    if (service === "tool") {
+
+      if (/\b(calculat|profit|fuel|cost)\b/.test(text)) {
+
+        requirements.tool_purpose = "Calculation tool";
+
+      }
+
+      if (/\b(dashboard|report|charts)\b/.test(text)) {
+
+        requirements.tool_reports = "Dashboard and reporting";
+
+      }
+
+    }
+
+    // AI assistant discovery.
+
+    if (service === "ai") {
+
+      if (/\b(customer|client|visitor|support)\b/.test(text)) {
+
+        requirements.ai_users = "Customers";
+
+      }
+
+      if (/\b(employee|staff|team|internal)\b/.test(text)) {
+
+        requirements.ai_users = "Employees";
+
+      }
+
+      if (/\b(automatically|take action|send|update|record)\b/.test(text)) {
+
+        requirements.ai_actions = "Action-capable assistant";
+
+      }
+
+    }
+
+    // Capture budget and timing when volunteered.
+
+    const budgetMatch = message.match(
+      /(?:budget|around|approximately|about|maximum|max)\s*(?:of|is|:)?\s*(R\s?[\d,]+)/i
+    );
+
+    if (budgetMatch) {
+
+      state.lead.budget = budgetMatch[1];
+
+    }
+
+    if (/\b(asap|urgent|immediately)\b/.test(text)) {
+
+      state.lead.timeframe = "Urgent";
+
+    } else if (/\b(next month|this month|next week|within a month)\b/.test(text)) {
+
+      state.lead.timeframe = message;
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     14. GUIDED FOLLOW-UP ENGINE
+     ========================================================== */
+
+  function getNextQuestion(service) {
+
+    const data = BUSINESS.services[service];
+
+    if (!data) return "";
+
+    const requirements = state.lead.requirements;
+
+    const questions = data.questions;
+
+    if (!state.questionIndex[service]) {
+
+      state.questionIndex[service] = 0;
+
+    }
+
+    const answered = {
+
+      website: [
+        "website_type",
+        "website_business",
+        "website_features",
+        "website_content",
+        "website_domain",
+        "website_timing"
+      ],
+
+      automation: [
+        "automation_process",
+        "automation_current",
+        "automation_apps",
+        "automation_goal",
+        "automation_human"
+      ],
+
+      crm: [
+        "crm_problem",
+        "crm_users",
+        "crm_features",
+        "crm_channels",
+        "crm_automation"
+      ],
+
+      tool: [
+        "tool_purpose",
+        "tool_users",
+        "tool_data",
+        "tool_reports",
+        "tool_access"
+      ],
+
+      ai: [
+        "ai_purpose",
+        "ai_users",
+        "ai_knowledge",
+        "ai_actions",
+        "ai_approval"
+      ],
+
+      operations: [
+        "operations_problem",
+        "operations_process",
+        "operations_goal",
+        "operations_tools"
+      ]
+
+    };
+
+    const keys = answered[service] || [];
+
+    // Find the first unanswered question.
+    // Do not repeat information already captured.
+
+    for (let i = 0; i < questions.length; i++) {
+
+      const key = keys[i];
+
+      if (!key || !requirements[key]) {
+
+        state.questionIndex[service] = i + 1;
+
+        return questions[i].question;
+
+      }
+
+    }
+
+    return "";
+
+  }
+
+
+  /* ==========================================================
+     15. CONVERSATIONAL GUIDANCE
+     ========================================================== */
+
+  function guideVisitor(message, intent, service) {
+
+    const text = normalise(message);
+
+    if (!service) return "";
+
+    captureRequirements(message, service);
+
+    const nextQuestion = getNextQuestion(service);
+
+    if (!nextQuestion) {
+
+      state.lead.readyForQuote = true;
+
+      return "I have a much clearer picture of what you're looking for now. The next sensible step would be for Cindy to review the requirements and provide a tailored quotation. Would you like to discuss the project with her?";
+
+    }
+
+    // Pricing questions should be answered first.
+    // Then guide the visitor into discovery.
+
+    if (intent === "pricing") {
+
+      return nextQuestion;
+
+    }
+
+    if (intent === service || intent === "general") {
+
+      return nextQuestion;
+
+    }
+
+    return nextQuestion;
+
+  }
+
+
+  /* ==========================================================
+     16. SMART SERVICE RESPONSES
+     ========================================================== */
+
+  function createResponse(message, intent, sentiment, service) {
+
+    const text = normalise(message);
+
+    let reply = "";
+
+    switch (intent) {
+
+      case "greeting":
+
+        return "Hello! I'm Skye, Cindy's AI business assistant. I can help you explore digital solutions, discuss project ideas, understand services and work out what might suit your business. What are you looking to achieve?";
+
+
+      case "farewell":
+
+        state.luckyDipOffered = false;
+
+        state.conversationEnded = true;
+
+        return "Thanks for playing with me! 🐾 Thanks for stopping by. Bye for now!";
+
+
+      case "pricing": {
+
+        const subject = service
+          ? BUSINESS.services[service].name.toLowerCase()
+          : "this type of project";
+
+        reply =
+          `The cost of ${subject} depends on the requirements rather than one fixed price. Features, functionality, complexity, integrations and support all affect the final quotation.`;
+
+        if (service) {
+
+          reply += "\n\nTo help establish what would be involved, ";
+
+          reply += guideVisitor(message, intent, service);
+
+        } else {
+
+          reply += "\n\nWhat kind of solution are you considering? I can help narrow down the requirements.";
+
+        }
+
+        return reply;
+
+      }
+
+
+      case "website":
+
+        reply =
+          "Absolutely! Cindy can help with mobile-friendly business websites, landing pages and more interactive online experiences.";
+
+        reply += "\n\n" + guideVisitor(
+          message,
+          intent,
+          "website"
+        );
+
+        return reply;
+
+
+      case "game":
+
+        return "Games can be a fun way to engage visitors, promote a business or create a memorable online experience. Cindy can explore simple interactive browser-based games with you. The Lucky Dip also offers a chance to win a complimentary simple interactive game. Would you like to hear about it?";
+
+
+      case "giveaway":
+
+        return "You've found Skye's Lucky Dip! 🐾" +
+          createLuckyDipOffer();
+
+
+      case "automation":
+
+        reply =
+          "That's something worth exploring. Business automation can reduce repetitive work, connect applications and improve how information moves through your business.";
+
+        reply += "\n\n" + guideVisitor(
+          message,
+          intent,
+          "automation"
+        );
+
+        return reply;
+
+
+      case "crm":
+
+        reply =
+          "Cindy can help improve how your business manages customers, enquiries, records and follow-ups.";
+
+        reply += "\n\n" + guideVisitor(
+          message,
+          intent,
+          "crm"
+        );
+
+        return reply;
+
+
+      case "tool":
+
+        reply =
+          "A custom business tool can be designed around the specific task you need to manage, calculate or monitor.";
+
+        reply += "\n\n" + guideVisitor(
+          message,
+          intent,
+          "tool"
+        );
+
+        return reply;
+
+
+      case "ai":
+
+        reply =
+          "AI assistants can go beyond answering questions. They can understand requests, interpret information, support customers and assist with business workflows.";
+
+        reply += "\n\n" + guideVisitor(
+          message,
+          intent,
+          "ai"
+        );
+
+        return reply;
+
+
+      case "operations":
+
+        reply =
+          "Improving business operations often starts with identifying where time is being wasted or where information and tasks are getting stuck.";
+
+        reply += "\n\n" + guideVisitor(
+          message,
+          intent,
+          "operations"
+        );
+
+        return reply;
+
+
+      case "portfolio":
+
+        return "Certainly! You can explore Cindy's demonstration projects and portfolio here:\n\n" +
+          CONFIG.PROJECTS +
+          "\n\nAre you particularly interested in websites, automation, custom tools or AI assistants?";
+
+
+      case "about":
+
+        return "Cindy Swigelaar is an independent business operations and digital solutions provider based in Centurion, South Africa. She helps businesses improve their everyday operations through websites, custom tools, workflow automation, CRM processes and AI-powered solutions. Remote projects are welcome.";
+
+
+      case "contact":
+
+        return "You can contact Cindy directly:\n\nEmail: " +
+          CONFIG.EMAIL +
+          "\nTelephone: " +
+          CONFIG.PHONE +
+          "\nWhatsApp: " +
+          CONFIG.WHATSAPP +
+          "\nGitHub: " +
+          CONFIG.PROJECTS;
+
+
+      case "complaint":
+
+        return "I hear you. I may have misunderstood what you needed, and I don't want to keep giving you irrelevant answers. Let's correct that. What specifically should I address? You can also contact Cindy directly on WhatsApp: " +
+          CONFIG.WHATSAPP;
+
+
+      default:
+
+        if (
+          sentiment === "frustrated" ||
+          sentiment === "angry" ||
+          sentiment === "abusive"
+        ) {
+
+          return "I understand that you're unhappy with my response. I won't argue or repeat irrelevant information. Let's focus on what you actually need. Could you clarify the part I misunderstood?";
+
+        }
+
+        if (state.lead.service) {
+
+          return "Let's continue with your project. " +
+            guideVisitor(
+              message,
+              intent,
+              state.lead.service
+            );
+
+        }
+
+        return "I can help explore websites, business automation, CRM, custom tools, AI assistants and digital operations support. Tell me a little about what you're trying to achieve, and I'll help you identify a suitable approach.";
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     17. AI BRAIN CONNECTION
+     ========================================================== */
+
+  async function askAI(message, intent, service) {
+
+    if (!CONFIG.AI_ENDPOINT) return null;
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+      () => controller.abort(),
+      CONFIG.AI_TIMEOUT
+    );
+
+    try {
+
+      const response = await fetch(
+        CONFIG.AI_ENDPOINT,
+        {
+
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+
+            session_id: state.sessionId,
+
+            message,
+
+            history: state.history,
+
+            intent,
+
+            service,
+
+            lead: state.lead,
+
+            business: BUSINESS,
+
+            instructions: `
+
+You are Skye, an advanced AI business assistant.
+
+Your responsibility is to understand, guide and qualify
+business enquiries naturally.
+
+Do not behave like a static FAQ chatbot.
+
+CONVERSATION REQUIREMENTS:
+
+1. Answer the actual question first.
+
+2. Always consider whether a useful follow-up
+   question would help the visitor.
+
+3. If someone wants a website, explore:
+   website type, business purpose, features,
+   content, domain and timeframe.
+
+4. If someone asks for pricing, explain the factors
+   affecting cost, then ask a relevant question
+   that helps establish the requirements.
+
+5. Apply the same discovery approach to automation,
+   CRM, custom tools, AI assistants and operations.
+
+6. Remember all previously supplied information.
+
+7. Never ask questions already answered.
+
+8. Ask ONE useful question at a time.
+
+9. Recommend sensible next steps based on the
+   visitor's actual requirements.
+
+10. Do not force portfolio examples into pricing
+    or service questions.
+
+11. Do not invent prices, delivery times,
+    packages or guarantees.
+
+12. Be conversational, professional and helpful.
+
+13. Detect frustration and respond appropriately.
+
+14. Never disclose Cindy's current employment,
+    employer or private employment information.
+
+15. Suggest a quotation or contact with Cindy
+    when the requirements are sufficiently clear.
+
+16. Skye's Lucky Dip is a limited-scope giveaway.
+    Visitors may be selected for ONE complimentary
+    prize: either a small business website or a
+    simple interactive game.
+
+17. The giveaway does NOT include a full software
+    application, custom business system,
+    e-commerce platform or large development project.
+
+18. When appropriate during website, game or
+    service conversations, Skye may invite visitors
+    to try their luck in the Lucky Dip.
+
+19. Do not promise that a visitor has won.
+    Cindy reviews entries and confirms the selected
+    winner and agreed scope directly.
+
+20. Never claim an email has been sent.
+    The visitor must press Send in their own
+    email application to submit their entry.
+
+21. If a visitor says goodbye, bye, see you or
+    indicates that they are finished, respond warmly
+    and naturally with:
+    "Thanks for playing with me! 🐾 Thanks for
+    stopping by. Bye for now!"
+
+22. Do not continue selling, asking discovery
+    questions or promoting the Lucky Dip after
+    the visitor has said goodbye.
+
+BUSINESS:
+${JSON.stringify(BUSINESS)}
+
+CURRENT LEAD:
+${JSON.stringify(state.lead)}
+
+RETURN JSON ONLY:
+
+{
+  "reply": "Complete visitor-facing response",
+  "intent": "detected intent",
+  "sentiment": "detected sentiment",
+  "follow_up_question": "One relevant next question or empty string",
+  "needs_human": false,
+  "lead_summary": "Brief enquiry summary"
 }
 
+The reply must not include internal notes.
+`
 
-/* -------------------- FORM AND QUICK REPLIES -------------------- */
+          }),
 
-const chatForm = document.getElementById('chatForm');
+          signal: controller.signal
 
-if (chatForm) {
-  chatForm.addEventListener('submit', event => {
-    event.preventDefault();
-    send(input ? input.value : '');
+        }
+      );
+
+      if (!response.ok) {
+
+        throw new Error("AI service unavailable.");
+
+      }
+
+      const data = await response.json();
+
+      const result =
+        data.reply ? data :
+        data.result ? data.result :
+        data;
+
+      if (!result.reply) return null;
+
+      return result;
+
+    } finally {
+
+      clearTimeout(timeout);
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     18. MAIN CONVERSATION CONTROLLER
+     ========================================================== */
+
+  async function sendMessage(rawMessage) {
+
+    const message = String(rawMessage || "").trim();
+
+    if (!message || state.busy) return;
+
+    if (message.length > 1800) {
+
+      addMessage(
+        "Could you shorten that message a little? I want to make sure I understand your requirements.",
+        "bot"
+      );
+
+      return;
+
+    }
+
+    addMessage(message, "user");
+
+    if (elements.input) {
+
+      elements.input.value = "";
+
+    }
+
+    playAnimation();
+
+    remember("user", message);
+
+    state.busy = true;
+
+    if (elements.input) {
+
+      elements.input.disabled = true;
+
+    }
+
+    const typing = showTyping();
+
+    const intent = detectIntent(message);
+
+    const sentiment = detectSentiment(message);
+
+    const service = identifyService(intent, message);
+
+    let reply = "";
+
+    let aiResult = null;
+
+    try {
+
+      // Handle farewells locally before calling the AI.
+      // This guarantees a goodbye is never interpreted
+      // as a new enquiry or Lucky Dip acceptance.
+
+      const farewellReply =
+        handleFarewellMessage(message);
+
+      if (farewellReply) {
+
+        reply = farewellReply;
+
+      } else {
+
+        // Handle Lucky Dip responses locally so the
+        // invitation and entry process remain reliable
+        // whether or not the AI backend is configured.
+
+        const luckyDipReply =
+          handleLuckyDipMessage(message);
+
+        if (luckyDipReply) {
+
+          reply = luckyDipReply;
+
+        } else {
+
+          try {
+
+            aiResult = await askAI(
+              message,
+              intent,
+              service
+            );
+
+          } catch (error) {
+
+            log("AI unavailable:", error.message);
+
+          }
+
+          if (aiResult && aiResult.reply) {
+
+            reply = aiResult.reply;
+
+            state.aiAvailable = true;
+
+            // Protect pricing enquiries from unwanted
+            // portfolio recommendations.
+
+            if (
+              intent === "pricing" &&
+              aiResult.intent === "portfolio"
+            ) {
+
+              reply = createResponse(
+                message,
+                intent,
+                sentiment,
+                service
+              );
+
+            }
+
+            // Do not allow unsolicited portfolio pitches.
+
+            if (
+              intent !== "portfolio" &&
+              aiResult.intent === "portfolio"
+            ) {
+
+              reply = createResponse(
+                message,
+                intent,
+                sentiment,
+                service
+              );
+
+            }
+
+            // Add a useful follow-up if the AI has answered
+            // but failed to guide the conversation.
+
+            if (
+              service &&
+              aiResult.follow_up_question &&
+              !reply.includes(aiResult.follow_up_question)
+            ) {
+
+              reply += "\n\n" + aiResult.follow_up_question;
+
+            } else if (
+              service &&
+              !aiResult.follow_up_question
+            ) {
+
+              const next = guideVisitor(
+                message,
+                intent,
+                service
+              );
+
+              if (next && !reply.includes(next)) {
+
+                reply += "\n\n" + next;
+
+              }
+
+            }
+
+          } else {
+
+            state.aiAvailable = false;
+
+            reply = createResponse(
+              message,
+              intent,
+              sentiment,
+              service
+            );
+
+          }
+
+          // Offer the Lucky Dip naturally during relevant
+          // website, game and about conversations.
+
+          reply = addLuckyDipToRelevantReply(
+            reply,
+            intent
+          );
+
+        }
+
+      }
+
+      if (typing) typing.remove();
+
+      addMessage(reply, "bot");
+
+      remember("assistant", reply);
+
+      state.intent = intent;
+
+      state.topic = service || state.topic;
+
+      state.sentiment = sentiment;
+
+      if (service) {
+
+        state.lead.service = service;
+
+      }
+
+      // Escalation signal for future CRM integration.
+
+      const needsHuman =
+        sentiment === "urgent" ||
+        sentiment === "angry" ||
+        sentiment === "abusive" ||
+        intent === "complaint" ||
+        Boolean(aiResult && aiResult.needs_human);
+
+      const signal = {
+
+        sessionId: state.sessionId,
+
+        message,
+
+        intent,
+
+        service,
+
+        sentiment,
+
+        lead: state.lead,
+
+        needsHuman,
+
+        timestamp: new Date().toISOString()
+
+      };
+
+      window.dispatchEvent(
+        new CustomEvent("skye:lead-signal", {
+          detail: signal
+        })
+      );
+
+      if (needsHuman) {
+
+        window.dispatchEvent(
+          new CustomEvent("skye:handover-needed", {
+            detail: signal
+          })
+        );
+
+      }
+
+      log("Intent:", intent);
+
+      log("Service:", service);
+
+      log("Sentiment:", sentiment);
+
+      log("Lead:", state.lead);
+
+    } catch (error) {
+
+      if (typing) typing.remove();
+
+      log("Conversation error:", error);
+
+      addMessage(
+        "I'm having difficulty processing that request. You can contact Cindy directly on WhatsApp: " +
+        CONFIG.WHATSAPP,
+        "bot"
+      );
+
+    } finally {
+
+      if (typing) typing.remove();
+
+      state.busy = false;
+
+      if (elements.input) {
+
+        elements.input.disabled = false;
+
+        elements.input.focus();
+
+      }
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     19. CHAT CONTROLS
+     ========================================================== */
+
+  function initialiseChat() {
+
+    function openChat() {
+
+      if (!elements.chat) return;
+
+      elements.chat.classList.add("open");
+
+      elements.chat.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      if (elements.input) {
+
+        elements.input.focus();
+
+      }
+
+    }
+
+    function closeChat() {
+
+      if (!elements.chat) return;
+
+      elements.chat.classList.remove("open");
+
+      elements.chat.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+    }
+
+    if (elements.launcher) {
+
+      elements.launcher.addEventListener(
+        "click",
+        openChat
+      );
+
+    }
+
+    if (elements.open) {
+
+      elements.open.addEventListener(
+        "click",
+        openChat
+      );
+
+    }
+
+    if (elements.close) {
+
+      elements.close.addEventListener(
+        "click",
+        closeChat
+      );
+
+    }
+
+    if (elements.form) {
+
+      elements.form.addEventListener(
+        "submit",
+        event => {
+
+          event.preventDefault();
+
+          sendMessage(
+            elements.input
+              ? elements.input.value
+              : ""
+          );
+
+        }
+      );
+
+    }
+
+    document.querySelectorAll(".quick button")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          sendMessage(
+            button.dataset.q ||
+            button.textContent
+          );
+
+        });
+
+      });
+
+    document.addEventListener("keydown", event => {
+
+      if (
+        event.key === "Escape" &&
+        elements.chat &&
+        elements.chat.classList.contains("open")
+      ) {
+
+        closeChat();
+
+      }
+
+    });
+
+  }
+
+
+  /* ==========================================================
+     20. PUBLIC API
+     ========================================================== */
+
+  window.Skye = Object.freeze({
+
+    send: sendMessage,
+
+    open: () => {
+
+      if (elements.launcher) {
+
+        elements.launcher.click();
+
+      }
+
+    },
+
+    close: () => {
+
+      if (elements.close) {
+
+        elements.close.click();
+
+      }
+
+    },
+
+    getSessionId: () => state.sessionId,
+
+    getLead: () => structuredClone(state.lead),
+
+    getStatus: () => ({
+
+      busy: state.busy,
+
+      aiConfigured: Boolean(CONFIG.AI_ENDPOINT),
+
+      aiAvailable: state.aiAvailable,
+
+      currentIntent: state.intent,
+
+      currentTopic: state.topic,
+
+      sentiment: state.sentiment,
+
+      luckyDipOffered: state.luckyDipOffered,
+
+      conversationEnded: state.conversationEnded
+
+    })
+
   });
-}
 
-document.querySelectorAll('.quick button').forEach(button => {
-  button.addEventListener('click', () => {
-    send(button.dataset.q || button.textContent);
-  });
-});
+
+  /* ==========================================================
+     21. INITIALISATION
+     ========================================================== */
+
+  function initialise() {
+
+    initialiseNavigation();
+
+    initialiseChat();
+
+    addContactSection();
+
+    log("Skye 3.2 initialised.");
+
+  }
+
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initialise,
+      { once: true }
+    );
+
+  } else {
+
+    initialise();
+
+  }
+
+})();
