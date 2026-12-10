@@ -36,7 +36,7 @@
 
   const CONFIG = {
     AI_ENDPOINT:
-       "https://skye-ai-brain.cindy-swig26.workers.dev"
+       "https://skye-ai-brain.cindy-swig26.workers.dev",
 
     WHATSAPP: "https://wa.me/message/EH5EIYA6LOKPK1",
 
