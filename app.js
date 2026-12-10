@@ -760,7 +760,150 @@
 
 
   /* ==========================================================
-     8. NAVIGATION
+     8. CONTACT SECTION
+     ========================================================== */
+
+  function addContactSection() {
+
+    if ($("skye-contact")) return;
+
+    const footer =
+      document.querySelector("footer") ||
+      document.querySelector(".footer");
+
+    const section = document.createElement("section");
+
+    section.id = "skye-contact";
+
+    section.innerHTML = `
+
+      <div class="skye-contact-inner">
+
+        <h3>Let's Connect</h3>
+
+        <p>
+          Have a project in mind?
+          Let's discuss how we can help
+          your business work better.
+        </p>
+
+        <div class="skye-contact-links">
+
+          <a href="mailto:${CONFIG.EMAIL}">
+            <strong>Email</strong>
+            ${CONFIG.EMAIL}
+          </a>
+
+          <a href="tel:${CONFIG.PHONE_LINK}">
+            <strong>Telephone</strong>
+            ${CONFIG.PHONE}
+          </a>
+
+          <a href="${CONFIG.WHATSAPP}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>WhatsApp</strong>
+            Business enquiries
+          </a>
+
+          <a href="${CONFIG.GITHUB}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>GitHub</strong>
+            My profile
+          </a>
+
+          <a href="${CONFIG.PROJECTS}"
+             target="_blank"
+             rel="noopener noreferrer">
+            <strong>View Projects</strong>
+            Explore my portfolio
+          </a>
+
+        </div>
+
+        <p>
+          Centurion, South Africa · Remote projects welcome
+        </p>
+
+      </div>
+
+    `;
+
+    const style = document.createElement("style");
+
+    style.id = "skye-contact-style";
+
+    style.textContent = `
+
+      #skye-contact {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 30px 20px;
+        margin-top: 25px;
+        border-top: 1px solid rgba(128,128,128,.3);
+        font: inherit;
+      }
+
+      #skye-contact .skye-contact-inner {
+        max-width: 1050px;
+        margin: auto;
+      }
+
+      #skye-contact h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+
+      #skye-contact p {
+        line-height: 1.6;
+      }
+
+      #skye-contact .skye-contact-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px 28px;
+        margin: 22px 0;
+      }
+
+      #skye-contact a {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        color: inherit;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+
+      #skye-contact a:hover {
+        text-decoration: underline;
+      }
+
+      @media(max-width:600px) {
+        #skye-contact .skye-contact-links {
+          flex-direction: column;
+        }
+      }
+
+    `;
+
+    document.head.appendChild(style);
+
+    if (footer) {
+
+      footer.appendChild(section);
+
+    } else {
+
+      document.body.appendChild(section);
+
+    }
+
+  }
+
+
+  /* ==========================================================
+     9. NAVIGATION
      ========================================================== */
 
   function initialiseNavigation() {
@@ -796,7 +939,7 @@
 
 
   /* ==========================================================
-     9. SENTIMENT ANALYSIS
+     10. SENTIMENT ANALYSIS
      ========================================================== */
 
   function detectSentiment(message) {
@@ -839,7 +982,7 @@
 
 
   /* ==========================================================
-     10. INTENT DETECTION
+     11. INTENT DETECTION
      ========================================================== */
 
   function detectIntent(message) {
@@ -984,7 +1127,7 @@
 
 
   /* ==========================================================
-     11. IDENTIFY THE SERVICE
+     12. IDENTIFY THE SERVICE
      ========================================================== */
 
   function identifyService(intent, message) {
@@ -1034,7 +1177,7 @@
 
 
   /* ==========================================================
-     12. CAPTURE VISITOR REQUIREMENTS
+     13. CAPTURE VISITOR REQUIREMENTS
      ========================================================== */
 
   function captureRequirements(message, service) {
@@ -1223,7 +1366,7 @@
 
 
   /* ==========================================================
-     13. GUIDED FOLLOW-UP ENGINE
+     14. GUIDED FOLLOW-UP ENGINE
      ========================================================== */
 
   function getNextQuestion(service) {
@@ -1319,7 +1462,7 @@
 
 
   /* ==========================================================
-     14. CONVERSATIONAL GUIDANCE
+     15. CONVERSATIONAL GUIDANCE
      ========================================================== */
 
   function guideVisitor(message, intent, service) {
@@ -1361,7 +1504,7 @@
 
 
   /* ==========================================================
-     15. SMART SERVICE RESPONSES
+     16. SMART SERVICE RESPONSES
      ========================================================== */
 
   function createResponse(message, intent, sentiment, service) {
@@ -1568,7 +1711,7 @@
 
 
   /* ==========================================================
-     16. AI BRAIN CONNECTION
+     17. AI BRAIN CONNECTION
      ========================================================== */
 
   async function askAI(message, intent, service) {
@@ -1628,7 +1771,7 @@ the visitor's digital support animal.
 
 Your original introduction is:
 
-"Hi, I'm Cindy's four-legged supervisor and
+"Hi, I'm Skye, Cindy's four-legged supervisor and
 apparently your digital support animal. I'm pretty good
 at playing fetch. So throw answers my way. I'll do my
 best to retrieve it. Let's give it a go."
@@ -1764,7 +1907,7 @@ The reply must not include internal notes.
 
 
   /* ==========================================================
-     17. MAIN CONVERSATION CONTROLLER
+     18. MAIN CONVERSATION CONTROLLER
      ========================================================== */
 
   async function sendMessage(rawMessage) {
@@ -2055,7 +2198,7 @@ The reply must not include internal notes.
 
 
   /* ==========================================================
-     18. CHAT CONTROLS
+     19. CHAT CONTROLS
      ========================================================== */
 
   function initialiseChat() {
@@ -2170,7 +2313,7 @@ The reply must not include internal notes.
 
 
   /* ==========================================================
-     19. PUBLIC API
+     20. PUBLIC API
      ========================================================== */
 
   window.Skye = Object.freeze({
@@ -2225,7 +2368,7 @@ The reply must not include internal notes.
 
 
   /* ==========================================================
-     20. INITIALISATION
+     21. INITIALISATION
      ========================================================== */
 
   function initialise() {
@@ -2233,6 +2376,8 @@ The reply must not include internal notes.
     initialiseNavigation();
 
     initialiseChat();
+
+    addContactSection();
 
     log("Skye 3.2 initialised.");
 
