@@ -518,6 +518,48 @@ em{
   text-decoration:underline;
 }
 
+/* CONTACT LINKS */
+
+.contact-links{
+  margin-top:24px;
+}
+
+.contact-links p{
+  margin:0 0 15px;
+  color:#c5c4d2;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.contact-links strong,
+.secondary-contact strong{
+  color:#fff;
+}
+
+.contact-links a,
+.secondary-contact a{
+  color:#d6cafa;
+}
+
+.contact-links a:hover,
+.secondary-contact a:hover{
+  text-decoration:underline;
+}
+
+.secondary-contact{
+  margin-top:23px;
+  padding-top:18px;
+  border-top:1px solid #ffffff20;
+  color:#c5c4d2;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.secondary-contact small{
+  color:#aaa9ba;
+  font-size:10px;
+}
+
 /* FOOTER */
 
 footer{
@@ -567,7 +609,15 @@ footer>span{
 }
 
 .mini-xolo{
-  font-size:17px;
+  display:block;
+  width:27px;
+  height:27px;
+  flex:0 0 27px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  border:1.5px solid #ffffff90;
+  background:#fff;
 }
 
 /* CHAT WINDOW */
@@ -628,78 +678,25 @@ footer>span{
   font-size:10px;
 }
 
-/* XOLO DOG FACE */
+/* SKYE PHOTO */
 
 .xolo-face{
-  width:42px;
-  height:42px;
-  overflow:visible;
+  display:block;
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  border:2px solid #cfc4f3;
+  background:#fff;
+  box-shadow:0 2px 9px #00000030;
   animation:face-float 3s ease-in-out infinite;
-}
-
-.xolo-face .ear{
-  fill:#b78d75;
-  stroke:#8c6959;
-  stroke-width:2;
-  transform-box:fill-box;
-  transform-origin:bottom center;
-}
-
-.xolo-face .ear-left{
-  animation:ear-wiggle 4s ease-in-out infinite;
-}
-
-.xolo-face .ear-right{
-  animation:ear-wiggle 4s ease-in-out infinite reverse;
-}
-
-.xolo-face .headshape{
-  fill:#a97960;
-  stroke:#795744;
-  stroke-width:2;
-}
-
-.xolo-face .brow{
-  fill:none;
-  stroke:#49372f;
-  stroke-width:3;
-  stroke-linecap:round;
-}
-
-.xolo-face .eye{
-  fill:#211a19;
-  animation:blink 5s infinite;
-}
-
-.xolo-face .muzzle{
-  fill:#c99d83;
-}
-
-.xolo-face .nose{
-  fill:#302322;
-}
-
-.xolo-face .mouth{
-  fill:none;
-  stroke:#49312d;
-  stroke-width:2;
-  stroke-linecap:round;
 }
 
 @keyframes face-float{
   0%,100%{transform:translateY(0)}
   50%{transform:translateY(-2px)}
-}
-
-@keyframes ear-wiggle{
-  0%,85%,100%{transform:rotate(0)}
-  90%{transform:rotate(5deg)}
-  95%{transform:rotate(-4deg)}
-}
-
-@keyframes blink{
-  0%,45%,48%,100%{transform:scaleY(1)}
-  46%,47%{transform:scaleY(.1)}
 }
 
 /* CHAT CONVERSATION AND BALL LANE */
@@ -756,7 +753,7 @@ footer>span{
   border-bottom-right-radius:3px;
 }
 
-/* The ball has its own space and cannot cover message text */
+/* FETCH BALL */
 
 .fetch-lane{
   position:relative;
