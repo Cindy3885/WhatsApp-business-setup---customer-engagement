@@ -49,6 +49,10 @@ button{
   cursor:pointer;
 }
 
+img{
+  max-width:100%;
+}
+
 header{
   height:76px;
   padding:0 7%;
@@ -608,14 +612,20 @@ footer>span{
   font-size:15px;
 }
 
-.mini-xolo{
-  display:block;
-  width:27px;
-  height:27px;
-  flex:0 0 27px;
-  border-radius:50%;
-  object-fit:cover;
-  object-position:center;
+/* SKYE LAUNCHER IMAGE */
+
+.launcher img.mini-xolo{
+  display:block !important;
+  width:27px !important;
+  height:27px !important;
+  min-width:27px !important;
+  max-width:27px !important;
+  min-height:27px !important;
+  max-height:27px !important;
+  flex:0 0 27px !important;
+  object-fit:cover !important;
+  object-position:center !important;
+  border-radius:50% !important;
   border:1.5px solid #ffffff90;
   background:#fff;
 }
@@ -623,7 +633,7 @@ footer>span{
 /* CHAT WINDOW */
 
 .chat{
-  display:none;
+  display:none !important;
   position:fixed;
   right:22px;
   bottom:80px;
@@ -639,7 +649,7 @@ footer>span{
 }
 
 .chat.open{
-  display:flex;
+  display:flex !important;
 }
 
 .chathead{
@@ -678,16 +688,20 @@ footer>span{
   font-size:10px;
 }
 
-/* SKYE PHOTO */
+/* SKYE CHAT HEADER IMAGE */
 
-.xolo-face{
-  display:block;
-  width:46px;
-  height:46px;
-  flex:0 0 46px;
-  border-radius:50%;
-  object-fit:cover;
-  object-position:center;
+.chathead img.xolo-face{
+  display:block !important;
+  width:46px !important;
+  height:46px !important;
+  min-width:46px !important;
+  max-width:46px !important;
+  min-height:46px !important;
+  max-height:46px !important;
+  flex:0 0 46px !important;
+  object-fit:cover !important;
+  object-position:center !important;
+  border-radius:50% !important;
   border:2px solid #cfc4f3;
   background:#fff;
   box-shadow:0 2px 9px #00000030;
