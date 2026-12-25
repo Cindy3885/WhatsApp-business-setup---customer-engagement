@@ -7,8 +7,47 @@
 <meta name="theme-color" content="#111321">
 <meta name="description" content="Practical digital solutions for small businesses.">
 <title>Digital Solutions by Cindy Swigelaar</title>
-<link rel="stylesheet" href="styles.css">
+
+<link rel="stylesheet" href="styles.css?v=skye-fix-3">
+
+<style>
+/* Essential safeguards for Skye's images and chat panel */
+.launcher img.mini-xolo {
+  display: block !important;
+  width: 27px !important;
+  height: 27px !important;
+  min-width: 27px !important;
+  max-width: 27px !important;
+  min-height: 27px !important;
+  max-height: 27px !important;
+  flex: 0 0 27px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+.chathead img.xolo-face {
+  display: block !important;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  flex: 0 0 46px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+.chat:not(.open) {
+  display: none !important;
+}
+
+.chat.open {
+  display: flex !important;
+}
+</style>
 </head>
+
 <body>
 
 <header>
@@ -154,14 +193,14 @@
 </main>
 
 <button class="launcher" id="launcher">
-<img class="mini-xolo" src="sk.png" alt="" aria-hidden="true">
+<img class="mini-xolo" src="sk.png" alt="" aria-hidden="true" width="27" height="27">
 Chat with Skye <strong>↗</strong>
 </button>
 
 <aside class="chat" id="chat" aria-hidden="true">
 <div class="chathead">
 <div class="chat-identity">
-<img class="xolo-face" src="sk.png" alt="Skye, the website mascot">
+<img class="xolo-face" src="sk.png" alt="Skye, the website mascot" width="46" height="46">
 <span>
 <b>Skye Live Chat</b>
 <small>● Here to help</small>
@@ -171,12 +210,12 @@ Chat with Skye <strong>↗</strong>
 </div>
 
 <div class="conversation">
-  <div class="messages" id="messages">
-    <p class="bot">Hi, I'm Skye, Cindy Swigelaar's four-legged supervisor — and apparently, your digital support animal too. 🐾 I'm pretty good at playing fetch, so if you throw a question my way, I'll do my best to retrieve the answer. What are we fetching today?</p>
-  </div>
-  <div class="fetch-lane" aria-hidden="true">
-    <span class="fetch-ball" id="fetchBall"></span>
-  </div>
+<div class="messages" id="messages">
+<p class="bot">Hi, I'm Skye, Cindy Swigelaar's four-legged supervisor — and apparently, your digital support animal too. 🐾 I'm pretty good at playing fetch, so if you throw a question my way, I'll do my best to retrieve the answer. What are we fetching today?</p>
+</div>
+<div class="fetch-lane" aria-hidden="true">
+<span class="fetch-ball" id="fetchBall"></span>
+</div>
 </div>
 
 <div class="quick">
